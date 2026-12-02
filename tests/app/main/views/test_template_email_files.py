@@ -1,6 +1,7 @@
 import io
 import logging
 import uuid
+from functools import partial
 from io import BytesIO
 from unittest.mock import ANY, Mock, call
 
@@ -903,6 +904,28 @@ def test_setup_template_email_files_page_without_manage_service_permission(
 
 
 @pytest.mark.parametrize(
+    "existing_files, expected_back_link",
+    (
+        (
+            [],
+            partial(url_for, "main.view_template"),
+        ),
+        (
+            [
+                {
+                    "filename": "test_file_1.csv",
+                    "id": "e9ecb3f2-8674-4436-b233-d2c16ad135e7",
+                    "link_text": None,
+                    "retention_period": 90,
+                    "validate_users_email": False,
+                    "pending": False,
+                },
+            ],
+            partial(url_for, "main.template_email_files"),
+        ),
+    ),
+)
+@pytest.mark.parametrize(
     "template_type, contact_link, expected_status",
     (
         # Missing contact link
@@ -920,6 +943,8 @@ def test_get_upload_file_page(
     template_type,
     contact_link,
     expected_status,
+    existing_files,
+    expected_back_link,
     mocker,
 ):
     mocker.patch(
@@ -928,6 +953,7 @@ def test_get_upload_file_page(
             "data": create_template(
                 template_id=fake_uuid,
                 template_type=template_type,
+                email_files=existing_files,
             )
         },
     )
@@ -943,6 +969,11 @@ def test_get_upload_file_page(
         return
 
     assert normalize_spaces(page.select_one("h1").text) == "Add a file"
+
+    assert page.select_one(".govuk-back-link")["href"] == expected_back_link(
+        service_id=SERVICE_ONE_ID,
+        template_id=fake_uuid,
+    )
 
     file_upload_field = page.select_one("form[data-notify-module=file-upload] input[type=file]")
     assert file_upload_field["accept"] == (".csv,.jpeg,.jpg,.png,.xlsx,.doc,.docx,.pdf,.json,.odt,.rtf,.txt")
