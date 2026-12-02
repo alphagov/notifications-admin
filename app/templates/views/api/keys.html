@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/tag/macro.html" import govukTag %}
@@ -37,7 +37,7 @@
     {% endcall %}
   {% endif %}
 
-  {{ page_header('API keys') }}
+  {{ govuk_page_header('API keys') }}
 
   {% if current_service.api_keys %}
     <ul class="govuk-list api-key-list" aria-label="API keys">
