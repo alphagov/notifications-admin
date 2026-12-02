@@ -1,5 +1,5 @@
 {% from "components/banner.html" import banner_wrapper %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
@@ -7,7 +7,7 @@
 <div class="ajax-block-container">
   {% if verification_status == "pending" %}
     <div role="status"></div>
-    {{ page_header('Reply-to email address check') }}
+    {{ govuk_page_header('Reply-to email address check') }}
     <div role="status">
       <p class="govuk-body">
         We need to check that ‘{{ reply_to_email_address }}’ is a real email address.
@@ -24,7 +24,7 @@
       <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.service_verify_reply_to_address', service_id=service_id, notification_id=notification_id, is_default=is_default, replace=replace) }}">Refresh</a>
     </p>
   {% elif verification_status == "success" %}
-    {{ page_header('Reply-to email address check') }}
+    {{ govuk_page_header('Reply-to email address check') }}
     <div role="status">
       <p class="govuk-body">
         The check is complete.
@@ -54,7 +54,7 @@
         </p>
       {% endcall %}
     </div>
-    {{ page_header('Reply-to email address check') }}
+    {{ govuk_page_header('Reply-to email address check') }}
     {% if replace %}
       {% set form_url = url_for('main.service_edit_email_reply_to', service_id=service_id, reply_to_email_id=replace) %}
     {% else %}
