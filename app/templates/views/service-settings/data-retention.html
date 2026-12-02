@@ -2,6 +2,7 @@
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block service_page_title %}
   Data retention
@@ -15,9 +16,7 @@
 
   <div class="govuk-grid-row bottom-gutter">
     <div class="govuk-grid-column-two-thirds">
-      <h1 class="heading-large">
-        Data retention
-      </h1>
+      {{ govuk_page_header('Data retention') }}
     </div>
    <div class="govuk-grid-column-one-third">
     {{ govukButton({
