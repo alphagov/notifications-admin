@@ -18,7 +18,7 @@ def test_should_200_for_tour_start(
         template_id=fake_uuid,
     )
 
-    assert normalize_spaces(page.select(".banner-tour .banner-tour__heading")[0].text) == (
+    assert normalize_spaces(page.select(".banner--tour .banner-tour__heading")[0].text) == (
         "Try sending yourself this example"
     )
     selected_hint = page.select(".banner--tour .govuk-grid-row")[0]

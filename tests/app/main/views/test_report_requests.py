@@ -124,7 +124,7 @@ def test_report_request_renders_error_template_if_report_failed(client_request, 
         _test_page_title=False,
     )
 
-    assert page.select_one(".banner-dangerous h1").text.strip() == "We could not create your report"
+    assert page.select_one(".banner--dangerous h1").text.strip() == "We could not create your report"
 
 
 def test_report_request_renders_unavailable_template_if_report_not_found(client_request, fake_uuid, mocker):

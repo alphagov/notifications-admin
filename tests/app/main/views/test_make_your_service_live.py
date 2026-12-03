@@ -992,7 +992,7 @@ def test_should_render_the_same_page_after_request_to_go_live(
     )
     mock_send_ticket_to_zendesk.assert_called_once()
 
-    assert normalize_spaces(page.select_one(".banner-default").text) == (
+    assert normalize_spaces(page.select_one(".banner--default").text) == (
         "Thanks for your request to go live. We’ll get back to you within one working day."
     )
     assert normalize_spaces(page.select_one("main p").text) == ("You sent a request to go live for this service.")
@@ -1050,8 +1050,8 @@ def test_should_show_an_error_if_not_all_tasks_completed(
 
     page = client_request.post("main.request_to_go_live", service_id=SERVICE_ONE_ID, _follow_redirects=True)
 
-    assert normalize_spaces(page.select_one(".banner-dangerous h2").text) == ("There is a problem")
-    assert normalize_spaces(page.select_one(".banner-dangerous p").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous h2").text) == ("There is a problem")
+    assert normalize_spaces(page.select_one(".banner--dangerous p").text) == (
         "Some of the tasks on this page are incomplete"
     )
 
