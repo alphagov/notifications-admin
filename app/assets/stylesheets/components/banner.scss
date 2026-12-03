@@ -213,3 +213,8 @@
     border-top: none;
   }
 }
+
+// when flash banner is followed by a notification-banner or error-summary then we reduce the bottom margin to 30/20px
+.banner:has(+ :is(.govuk-notification-banner, .govuk-error-summary)) {
+  margin-bottom: govuk-spacing(6);
+}
