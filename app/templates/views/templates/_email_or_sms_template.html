@@ -1,14 +1,16 @@
+{% set button_class = "govuk-button govuk-button--secondary edit-or-send-sms-or-email-template-button" if current_user.template_page_grey_buttons else "govuk-link govuk-link--inverse pill-separate-item" %}
+
 <div class="govuk-grid-row govuk-!-margin-bottom-1">
   {% if current_user.has_permissions('send_messages') %}
     <div class="govuk-grid-column-one-half govuk-!-margin-bottom-3">
-      <a href="{{ url_for(".set_sender", service_id=current_service.id, template_id=template.id) }}" class="govuk-link govuk-link--inverse pill-separate-item">
+      <a href="{{ url_for(".set_sender", service_id=current_service.id, template_id=template.id) }}" class="{{ button_class }}">
         Get ready to send<span class="govuk-visually-hidden"> a message using this template</span>
       </a>
     </div>
   {% endif %}
   {% if current_user.has_permissions('manage_templates') %}
     <div class="govuk-grid-column-one-half govuk-!-margin-bottom-3">
-      <a href="{{ url_for(".edit_service_template", service_id=current_service.id, template_id=template.id) }}" class="govuk-link govuk-link--inverse pill-separate-item">
+      <a href="{{ url_for(".edit_service_template", service_id=current_service.id, template_id=template.id) }}" class="{{ button_class }}">
         Edit<span class="govuk-visually-hidden"> this template</span>
       </a>
     </div>

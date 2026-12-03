@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 from flask import abort, request, session
 from flask_login import AnonymousUserMixin, UserMixin, login_user, logout_user
@@ -511,6 +512,10 @@ class User(BaseUser, UserMixin):
             platform_admin=False,
             auth_type="sms_auth" if self.mobile_number else "email_auth",
         )
+
+    @property
+    def template_page_grey_buttons(self):
+        return bool(int(UUID(self.id)) % 2)
 
 
 class InvitedUser(BaseUser):

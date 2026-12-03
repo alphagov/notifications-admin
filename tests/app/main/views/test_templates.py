@@ -1871,6 +1871,60 @@ def test_should_be_able_to_view_a_template_with_links(
     assert normalize_spaces(page.select_one("main p").text) == (permissions_warning_to_be_shown or "To: phone number")
 
 
+@pytest.mark.parametrize(
+    "user_id, button_selector",
+    (
+        (
+            str(uuid.UUID(version=4, int=1)),
+            "a.govuk-button.govuk-button--secondary.edit-or-send-sms-or-email-template-button",
+        ),
+        (
+            str(uuid.UUID(version=4, int=2)),
+            "a.govuk-link.govuk-link--inverse.pill-separate-item",
+        ),
+    ),
+)
+def test_should_have_different_buttons_for_a_b_test(
+    client_request,
+    mock_get_service_template,
+    active_user_with_permissions,
+    single_letter_contact_block,
+    fake_uuid,
+    user_id,
+    button_selector,
+):
+    active_user_with_permissions["id"] = user_id
+    client_request.login(active_user_with_permissions)
+
+    page = client_request.get(
+        "main.view_template",
+        service_id=SERVICE_ONE_ID,
+        template_id=fake_uuid,
+        _test_page_title=False,
+    )
+
+    assert normalize_spaces(page.select_one("h1").text) == "Two week reminder"
+
+    assert [(link["href"], normalize_spaces(link.text)) for link in page.select(button_selector)] == [
+        (
+            url_for(
+                ".set_sender",
+                service_id=SERVICE_ONE_ID,
+                template_id=fake_uuid,
+            ),
+            "Get ready to send a message using this template",
+        ),
+        (
+            url_for(
+                ".edit_service_template",
+                service_id=SERVICE_ONE_ID,
+                template_id=fake_uuid,
+            ),
+            "Edit this template",
+        ),
+    ]
+
+
 def test_should_be_able_to_view_a_letter_template_with_links(
     client_request,
     mock_get_service_letter_template,

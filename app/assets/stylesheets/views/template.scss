@@ -29,6 +29,10 @@
   }
 }
 
+.edit-or-send-sms-or-email-template-button {
+  display: block;
+}
+
 %edit-template-link,
 .edit-template-link {
   @include govuk-media-query($until: tablet) {

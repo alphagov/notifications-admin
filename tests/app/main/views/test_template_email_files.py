@@ -668,6 +668,13 @@ def test_files_are_not_mutated_by_form(
         "tests/spreadsheet_files/excessive/too many email addresses.xlsx",
     ),
 )
+@pytest.mark.parametrize(
+    "user_id, expected_grey_buttons",
+    (
+        (str(uuid.UUID(version=4, int=1)), True),
+        (str(uuid.UUID(version=4, int=2)), False),
+    ),
+)
 def test_cannot_upload_file_with_lots_of_email_addresses(
     caplog,
     client_request,
@@ -679,9 +686,12 @@ def test_cannot_upload_file_with_lots_of_email_addresses(
     mock_update_service,
     mock_get_service_email_template,
     filename,
+    user_id,
+    expected_grey_buttons,
 ):
     service_one["contact_link"] = "htttps://example.gov.uk"
     active_user_with_permissions["permissions"][SERVICE_ONE_ID] = ["view_activity", "manage_templates"]
+    active_user_with_permissions["id"] = user_id
     client_request.login(active_user_with_permissions)
     file_id = uuid.uuid4()
     mocker.patch("app.document_download_api_client.file_check_and_antivirus_scan")
@@ -719,7 +729,10 @@ def test_cannot_upload_file_with_lots_of_email_addresses(
         "Your file contains too many email addresses. If you are trying to upload a list of "
         "recipients go back to your template and choose ‘Get ready to send’"
     )
+
     assert (f"Too many email addresses in {filename} uploaded to template {fake_uuid}") in caplog.messages
+    assert caplog.records[0].template_page_grey_buttons == expected_grey_buttons
+    assert caplog.records[0].user_id == user_id
 
 
 def test_make_live_is_post_only(client_request, service_one, fake_uuid):
