@@ -3440,6 +3440,8 @@ class TemplateEmailFilesUploadForm(StripWhitespaceForm):
                     extra={
                         "file_name": field.data.filename,
                         "template_id": self.template_id,
+                        "template_page_grey_buttons": current_user.template_page_grey_buttons,
+                        "user_id": current_user.id,
                     },
                 )
                 raise ValidationError(
