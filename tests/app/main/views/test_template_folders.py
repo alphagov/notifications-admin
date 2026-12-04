@@ -954,7 +954,7 @@ def test_delete_template_folder_should_request_confirmation(
         template_folder_id=folder_id,
         _test_page_title=False,
     )
-    assert normalize_spaces(page.select(".banner-dangerous")[0].text) == (
+    assert normalize_spaces(page.select(".banner--dangerous")[0].text) == (
         "Are you sure you want to delete the ‘sacrifice’ folder? Yes, delete"
     )
 
@@ -1567,7 +1567,7 @@ def test_show_custom_error_message(
         _expected_redirect=None,
     )
 
-    assert page.select_one("div.banner-dangerous").text.strip() == error_msg
+    assert page.select_one("div.banner--dangerous").text.strip() == error_msg
 
 
 @pytest.mark.parametrize(

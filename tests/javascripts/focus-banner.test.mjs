@@ -6,17 +6,17 @@ describe('Focus banner', () => {
     document.body.classList.add('govuk-frontend-supported');
   });
 
-  test('It focuses any div.banner-dangerous elements when the page loads', () => {
+  test('It focuses any div.banner--dangerous elements when the page loads', () => {
 
     document.body.innerHTML = `
-      <div class="banner-dangerous">
+      <div class="banner banner--dangerous">
         <h2>This is a problem with your upload</h2>
         <p>The file uploaded needs to be a PNG</p>
       </div>`;
 
     new FocusBanner();
 
-    const bannerEl = document.querySelector('.banner-dangerous');
+    const bannerEl = document.querySelector('.banner--dangerous');
 
     expect(document.activeElement).toBe(bannerEl);
 
@@ -28,7 +28,7 @@ describe('Focus banner', () => {
 
   describe('It focuses banner elements when they appear in content updated by AJAX', () => {
 
-    test('If there is a div.banner-dangerous in the updated content, it should be focused', () => {
+    test('If there is a div.banner--dangerous in the updated content, it should be focused', () => {
 
       document.body.innerHTML = `
         <div class="ajax-block-container">
@@ -40,14 +40,14 @@ describe('Focus banner', () => {
 
       // simulate a content update event
       ajaxBlockContainer.innerHTML = `
-        <div class="banner-dangerous">
+        <div class="banner banner--dangerous">
           <h2>This is a problem with your upload</h2>
           <p>The file uploaded needs to be a PNG</p>
         </div>`;
       const event = new CustomEvent("updateContent.onafterupdate", { detail: {el: [ajaxBlockContainer]}});
       document.dispatchEvent(event);
 
-      const bannerEl = document.querySelector('.banner-dangerous');
+      const bannerEl = document.querySelector('.banner--dangerous');
 
       expect(document.activeElement).toBe(bannerEl);
 

@@ -316,7 +316,7 @@ def test_should_show_letter_job(
     assert normalize_spaces(page.select_one("h1").text) == "thisisatest.csv"
     assert normalize_spaces(page.select("p.bottom-gutter")[0].text) == ("Sent by Test User on 1 January at 11:09am")
     assert normalize_spaces(page.select("p#printing-info")[0].text) == ("Printing starts today at 5:30pm")
-    assert page.select(".banner-default-with-tick") == []
+    assert page.select(".banner--with-tick") == []
     assert normalize_spaces(page.select(".govuk-summary-list__row")[0].text) == (
         "1 Example Street template subject 1 January at 11:09am"
     )
@@ -372,7 +372,7 @@ def test_should_show_letter_job_with_banner_after_sending_before_1730(
     )
 
     assert page.select("p.bottom-gutter") == []
-    assert normalize_spaces(page.select(".banner-default-with-tick")[0].text) == (
+    assert normalize_spaces(page.select(".banner--with-tick")[0].text) == (
         "Your letter has been sent. Printing starts today at 5:30pm."
     )
     assert not page.select_one(".govuk-back-link")
@@ -400,7 +400,7 @@ def test_should_show_letter_job_with_banner_when_there_are_multiple_CSV_rows(
     )
 
     assert page.select("p.bottom-gutter") == []
-    assert normalize_spaces(page.select(".banner-default-with-tick")[0].text) == (
+    assert normalize_spaces(page.select(".banner--with-tick")[0].text) == (
         "Your letters have been sent. Printing starts today at 5:30pm."
     )
 
@@ -427,7 +427,7 @@ def test_should_show_letter_job_with_banner_after_sending_after_1730(
     )
 
     assert page.select("p.bottom-gutter") == []
-    assert normalize_spaces(page.select(".banner-default-with-tick")[0].text) == (
+    assert normalize_spaces(page.select(".banner--with-tick")[0].text) == (
         "Your letter has been sent. Printing starts tomorrow at 5:30pm."
     )
 
@@ -697,7 +697,7 @@ def test_dont_cancel_letter_job_when_too_early_to_cancel(
         _expected_status=200,
     )
     assert mock_cancel.called is False
-    flash_message = normalize_spaces(page.select_one("div.banner-dangerous").text)
+    flash_message = normalize_spaces(page.select_one("div.banner--dangerous").text)
 
     assert "We are still processing these letters, please try again in 5 minutes." in flash_message
 

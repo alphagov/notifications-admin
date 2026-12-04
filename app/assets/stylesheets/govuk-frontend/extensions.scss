@@ -561,11 +561,6 @@ $govuk-touch-target-size: ($govuk-checkboxes-size + $govuk-touch-target-gutter);
   // default small padding
   padding-top: govuk-spacing(3);
 
-  // zero padding if the direct first child is a div
-  &:has(> div:first-child) {
-    padding-top: 0;
-  }
-
   // zero padding if the direct first child is a heading-large or heading-medium
   &:has(> :first-child:is(.heading-large, .heading-medium)) {
     padding-top: 0;

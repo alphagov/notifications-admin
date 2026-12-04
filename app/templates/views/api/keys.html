@@ -17,8 +17,7 @@
 
   {% if current_service.api_keys.number_needing_rotation %}
     {% call govukNotificationBanner({
-      "titleText": "Rotate your API key" if current_service.api_keys.number_needing_rotation == 1 else "Rotate your API keys",
-      "classes": "govuk-!-margin-bottom-6"
+      "titleText": "Rotate your API key" if current_service.api_keys.number_needing_rotation == 1 else "Rotate your API keys"
     }) %}
       {% if current_service.api_keys.number_needing_rotation == 1 %}
         <p class="govuk-body govuk-!-font-weight-bold">
