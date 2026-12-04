@@ -1418,9 +1418,9 @@ def test_post_attach_pages_errors_when_content_outside_printable_area(
             message="content-outside-printable-area",
         )
 
-    assert page.select_one(".banner--dangerous h1").text == "Your content is outside the printable area"
+    assert page.select_one(".banner-dangerous h1").text == "Your content is outside the printable area"
     assert (
-        page.select_one(".banner--dangerous p").text
+        page.select_one(".banner-dangerous p").text
         == "You need to edit page 1.Files must meet our letter specification (opens in a new tab)."
     )
     assert page.select_one("form").attrs["action"] == url_for(
@@ -1463,8 +1463,8 @@ def test_post_attach_pages_errors_when_base_template_plus_attachment_too_long(
             _expected_status=400,
         )
 
-    assert page.select_one(".banner--dangerous h1").text == "There is a problem"
-    assert page.select_one(".banner--dangerous p").text == (
+    assert page.select_one(".banner-dangerous h1").text == "There is a problem"
+    assert page.select_one(".banner-dangerous p").text == (
         "Letters must be 10 pages or less (5 double-sided sheets of paper). "
         "In total, your letter template and the file you attached are 19 pages long."
     )
@@ -1600,7 +1600,7 @@ def test_post_attach_pages_doesnt_replace_existing_attachment_if_new_attachment_
             _expected_status=200,
         )
 
-    assert page.select_one(".banner--dangerous h1").text == "Your content is outside the printable area"
+    assert page.select_one(".banner-dangerous h1").text == "Your content is outside the printable area"
 
     cancel_link = page.select_one(".file-upload-alternate-link a.govuk-link")
     assert normalize_spaces(cancel_link.text) == "cancel"
@@ -2925,7 +2925,7 @@ def test_post_copy_template_with_email_files_without_contact_link_redirects(
     )
     assert not mock_create_service_template.call_args_list
     assert (
-        normalize_spaces(page.select_one(".banner--dangerous"))
+        normalize_spaces(page.select_one(".banner-dangerous"))
         == "You need to add contact details for your service. Add contact details for your service"
     )
     assert normalize_spaces(page.select_one(".govuk-heading-l")) == "Choose an existing template to copy"
@@ -4148,7 +4148,7 @@ def test_edit_service_template_archives_email_files(
         },
     )
 
-    assert normalize_spaces(page.select(".banner--with-tick")[0].text) == expected_banner_text
+    assert normalize_spaces(page.select(".banner-default-with-tick")[0].text) == expected_banner_text
 
 
 def test_edit_service_template_does_not_allow_email_file_in_subject(
@@ -4380,8 +4380,8 @@ def test_should_show_delete_template_page_with_time_block(
             template_id=fake_uuid,
             _test_page_title=False,
         )
-    assert "Are you sure you want to delete ‘Two week reminder’?" in page.select(".banner--dangerous")[0].text
-    assert normalize_spaces(page.select(".banner--dangerous p")[0].text) == (
+    assert "Are you sure you want to delete ‘Two week reminder’?" in page.select(".banner-dangerous")[0].text
+    assert normalize_spaces(page.select(".banner-dangerous p")[0].text) == (
         "This template was last used 10 minutes ago."
     )
     assert normalize_spaces(page.select(".sms-message-wrapper")[0].text) == (
@@ -4407,8 +4407,8 @@ def test_should_show_delete_template_page_with_time_block_for_empty_notification
     expected_usage_hint = "This template has not been used within the last year."
     expected_template_content = "service one: Template <em>content</em> with & entity"
 
-    assert expected_confirmation_question in page.select(".banner--dangerous")[0].text
-    assert normalize_spaces(page.select(".banner--dangerous p")[0].text) == expected_usage_hint
+    assert expected_confirmation_question in page.select(".banner-dangerous")[0].text
+    assert normalize_spaces(page.select(".banner-dangerous p")[0].text) == expected_usage_hint
     assert normalize_spaces(page.select(".sms-message-wrapper")[0].text) == expected_template_content
 
     mock_get_service_template.assert_called_with(SERVICE_ONE_ID, fake_uuid, None)
@@ -4431,8 +4431,8 @@ def test_should_show_delete_template_page_with_never_used_block(
         template_id=fake_uuid,
         _test_page_title=False,
     )
-    assert "Are you sure you want to delete ‘Two week reminder’?" in page.select(".banner--dangerous")[0].text
-    assert not page.select(".banner--dangerous p")
+    assert "Are you sure you want to delete ‘Two week reminder’?" in page.select(".banner-dangerous")[0].text
+    assert not page.select(".banner-dangerous p")
     assert normalize_spaces(page.select(".sms-message-wrapper")[0].text) == (
         "service one: Template <em>content</em> with & entity"
     )
@@ -4448,7 +4448,7 @@ def test_should_show_delete_template_page_with_escaped_template_name(client_requ
     page = client_request.get(
         ".delete_service_template", service_id=SERVICE_ONE_ID, template_id=fake_uuid, _test_page_title=False
     )
-    banner = page.select_one(".banner--dangerous")
+    banner = page.select_one(".banner-dangerous")
     assert banner.select("script") == []
 
 
@@ -4743,9 +4743,9 @@ def test_should_show_message_before_redacting_template(
         _test_page_title=False,
     )
 
-    assert "Are you sure you want to hide personalisation after sending?" in page.select(".banner--dangerous")[0].text
+    assert "Are you sure you want to hide personalisation after sending?" in page.select(".banner-dangerous")[0].text
 
-    form = page.select(".banner--dangerous form")[0]
+    form = page.select(".banner-dangerous form")[0]
 
     assert "action" not in form
     assert form["method"] == "post"
@@ -4765,7 +4765,7 @@ def test_should_show_redact_template(
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select(".banner--with-tick")[0].text) == (
+    assert normalize_spaces(page.select(".banner-default-with-tick")[0].text) == (
         "Personalised content will be hidden for messages sent with this template"
     )
 

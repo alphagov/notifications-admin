@@ -424,7 +424,7 @@ def test_add_organisation_from_gp_service_when_that_org_name_already_exists(
     )
 
     expected_message = "This organisation name is already in use."
-    assert expected_message in page.select_one(".banner--dangerous").text
+    assert expected_message in page.select_one(".banner-dangerous").text
 
 
 @pytest.mark.parametrize(
@@ -963,7 +963,7 @@ def test_manage_org_users_shows_correct_link_next_to_each_user(
     )
 
     # No banner confirming a user to be deleted shown
-    assert not page.select_one(".banner--dangerous")
+    assert not page.select_one(".banner-dangerous")
 
     users = page.select(".user-list-item")
 
@@ -1337,7 +1337,7 @@ def test_archive_organisation_prompts_user(
         "main.archive_organisation",
         org_id=organisation_one["id"],
     )
-    assert normalize_spaces(delete_page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(delete_page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete ‘organisation one’? There’s no way to undo this. Yes, delete"
     )
 
@@ -1377,7 +1377,7 @@ def test_archive_organisation_after_confirmation(
 
     mock_api.assert_called_once_with(url=f"/organisations/{organisation_one['id']}/archive", data=None)
     assert normalize_spaces(page.select_one("h1").text) == "Your services"
-    assert normalize_spaces(page.select_one(".banner--with-tick").text) == "‘Test organisation’ was deleted"
+    assert normalize_spaces(page.select_one(".banner-default-with-tick").text) == "‘Test organisation’ was deleted"
     mock_redis_delete.assert_called_with_args(
         f"organisation-{organisation_one['id']}-name",
         "domains",
@@ -1418,7 +1418,7 @@ def test_archive_organisation_does_not_allow_orgs_with_team_members_or_services_
         _expected_status=200,
     )
 
-    assert normalize_spaces(page.select_one("div.banner--dangerous").text) == error_message
+    assert normalize_spaces(page.select_one("div.banner-dangerous").text) == error_message
 
 
 @pytest.mark.parametrize(
@@ -1785,7 +1785,7 @@ def test_update_organisation_domains_when_domain_already_exists(
         _expected_status=200,
     )
 
-    assert response.select_one("div.banner--dangerous").text.strip() == "This domain is already in use"
+    assert response.select_one("div.banner-dangerous").text.strip() == "This domain is already in use"
 
 
 def test_update_organisation_domains_with_more_than_just_domain(

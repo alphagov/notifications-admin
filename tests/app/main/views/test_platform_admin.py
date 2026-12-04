@@ -298,7 +298,7 @@ def test_clear_cache_submits_and_tells_you_how_many_things_were_deleted(
 
     assert redis.delete_by_pattern.call_args_list == expected_calls
 
-    flash_banner = page.select_one("div.banner--default")
+    flash_banner = page.select_one("div.banner-default")
     assert flash_banner.text.strip() == expected_confirmation
 
 
@@ -442,7 +442,7 @@ def test_get_billing_report_when_no_results_for_date(client_request, platform_ad
         "main.get_billing_report", _expected_status=200, _data={"start_date": "2019-01-01", "end_date": "2019-03-31"}
     )
 
-    error = page.select_one(".banner--dangerous")
+    error = page.select_one(".banner-dangerous")
     assert normalize_spaces(error.text) == "No results for dates"
 
 
@@ -514,7 +514,7 @@ class TestGetDvlaBillingReport:
             _data={"start_date": "2023-06-01", "end_date": "2023-06-01"},
         )
 
-        error = page.select_one(".banner--dangerous")
+        error = page.select_one(".banner-dangerous")
         assert normalize_spaces(error.text) == "No results for dates"
 
     def test_calls_api_and_downloads_data(self, client_request, platform_admin_user, mocker):
@@ -998,7 +998,7 @@ def test_platform_admin_users_list_when_no_results_for_filters(client_request, p
         "main.platform_admin_users_list", _expected_status=200, _data={"created_to_date": "2024-01-01"}
     )
 
-    error = page.select_one(".banner--dangerous")
+    error = page.select_one(".banner-dangerous")
     assert normalize_spaces(error.text) == "No results for filters selected"
 
 

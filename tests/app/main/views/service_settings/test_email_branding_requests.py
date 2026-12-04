@@ -578,7 +578,7 @@ def test_email_branding_option_preview_changes_email_branding_when_user_confirms
         email_branding=str(UUID(version=4, int=1)),
     )
     assert page.select_one("h1").text == "Settings"
-    assert normalize_spaces(page.select_one(".banner--default").text) == "You’ve updated your email branding"
+    assert normalize_spaces(page.select_one(".banner-default").text) == "You’ve updated your email branding"
 
 
 @pytest.mark.parametrize(
@@ -678,7 +678,7 @@ def test_email_branding_govuk_submit(
         email_branding=None,
     )
     assert page.select_one("h1").text == "Settings"
-    assert normalize_spaces(page.select_one(".banner--default").text) == "You’ve updated your email branding"
+    assert normalize_spaces(page.select_one(".banner-default").text) == "You’ve updated your email branding"
 
 
 def test_email_branding_nhs_submit(
@@ -708,7 +708,7 @@ def test_email_branding_nhs_submit(
         email_branding=EmailBranding.NHS_ID,
     )
     assert page.select_one("h1").text == "Settings"
-    assert normalize_spaces(page.select_one(".banner--default").text) == "You’ve updated your email branding"
+    assert normalize_spaces(page.select_one(".banner-default").text) == "You’ve updated your email branding"
 
 
 def test_email_branding_request_page(client_request, service_one, mock_get_empty_email_branding_pool):
@@ -837,7 +837,7 @@ def test_email_branding_request_submit(
         user_created_at=datetime.datetime(2018, 11, 7, 8, 34, 54, 857402).replace(tzinfo=datetime.UTC),
     )
     mock_send_ticket_to_zendesk.assert_called_once()
-    assert normalize_spaces(page.select_one(".banner--default").text) == (
+    assert normalize_spaces(page.select_one(".banner-default").text) == (
         "Thanks for your branding request. We’ll get back to you by the end of the next working day."
     )
 

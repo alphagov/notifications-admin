@@ -2,11 +2,9 @@
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% import "components/svgs.html" as svgs %}
 
-{% macro banner(body, type=None, with_tick=False, delete_button=None, subhead=None, context=None, action=None, id=None, thing=None, classes=None) %}
+{% macro banner(body, type=None, with_tick=False, delete_button=None, subhead=None, context=None, action=None, id=None, thing=None) %}
   <div
-    class='banner {% if type %}banner--{{ type }}{% endif %}
-    {% if with_tick %} banner--with-tick{% endif %}
-    {% if classes %} {{ classes }}{% endif %}'
+    class='banner{% if type %}-{{ type }}{% endif %}{% if with_tick %}-with-tick{% endif %}'
     {% if type == 'dangerous' %}role="alert"{% else %}role="status"{% endif %}
     {% if id %}
     id={{ id }}

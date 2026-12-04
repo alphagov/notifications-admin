@@ -706,11 +706,11 @@ def test_platform_admin_confirm_archive_email_branding(
 
     page = client_request.get(".platform_admin_confirm_archive_email_branding", branding_id=fake_uuid)
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete this email branding? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner--dangerous form")
-    assert page.select_one(".banner--dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner-dangerous form")
+    assert page.select_one(".banner-dangerous form")["method"] == "post"
 
 
 def test_platform_admin_confirm_archive_email_branding_that_is_in_use(
@@ -724,7 +724,7 @@ def test_platform_admin_confirm_archive_email_branding_that_is_in_use(
 
     page = client_request.get(".platform_admin_confirm_archive_email_branding", branding_id=fake_uuid)
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "This email branding is in use. You cannot delete it."
     )
 

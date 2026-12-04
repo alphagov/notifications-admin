@@ -204,7 +204,7 @@ def test_upload_csv_file_shows_error_banner(
         bucket="test-contact-list",
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == expected_error
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == expected_error
 
     assert page.select_one("form")["action"] == url_for(
         "main.upload_contact_list",
@@ -243,7 +243,7 @@ def test_upload_csv_file_shows_error_banner_for_too_many_rows(
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Your file has too many rows Notify can store files up to 1,234 rows in size. Your file has 4,567 rows."
     )
     assert len(page.select("tbody tr")) == 50
@@ -303,10 +303,10 @@ def test_upload_csv_shows_trial_mode_error(client_request, mock_get_users_by_ser
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "You cannot save this phone number In trial mode you can only send to yourself and members of your team"
     )
-    assert page.select_one(".banner--dangerous a")["href"] == url_for("main.guidance_trial_mode")
+    assert page.select_one(".banner-dangerous a")["href"] == url_for("main.guidance_trial_mode")
 
 
 def test_upload_csv_shows_ok_page(client_request, mock_get_live_service, fake_uuid, mocker):
@@ -570,7 +570,7 @@ def test_confirm_delete_contact_list(
         service_id=SERVICE_ONE_ID,
         contact_list_id=fake_uuid,
     )
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete ‘EmergencyContactList.xls’? Yes, delete"
     )
     assert "action" not in page.select_one("form")

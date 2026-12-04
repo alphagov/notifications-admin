@@ -147,7 +147,7 @@ def test_get_organisation_email_branding_page_with_remove_param(
     )
 
     assert "Are you sure you want to remove ‘Email branding name 1’ branding?" in page.text
-    assert normalize_spaces(page.select_one(".banner--dangerous form button").text) == "Yes, remove"
+    assert normalize_spaces(page.select_one(".banner-dangerous form button").text) == "Yes, remove"
 
 
 def test_post_organisation_email_branding_page_with_remove_param(
@@ -556,7 +556,7 @@ def test_add_organisation_email_branding_options_calls_api_client_with_chosen_br
     )
 
     assert page.select_one("h1").text == "Email branding"
-    assert normalize_spaces(page.select_one("div.banner--with-tick").text) == flash_message
+    assert normalize_spaces(page.select_one("div.banner-default-with-tick").text) == flash_message
     mock_update_pool.assert_called_once_with(organisation_one["id"], branding_ids_added)
 
 
@@ -650,7 +650,7 @@ def test_get_organisation_letter_branding_page_with_remove_param_shows_confirmat
     )
 
     assert "Are you sure you want to remove ‘Cabinet Office’ branding?" in page.text
-    assert normalize_spaces(page.select_one(".banner--dangerous form button").text) == "Yes, remove"
+    assert normalize_spaces(page.select_one(".banner-dangerous form button").text) == "Yes, remove"
 
 
 def test_post_organisation_letter_branding_page_with_remove_param_calls_client_and_redirects(
@@ -977,5 +977,5 @@ def test_add_organisation_letter_branding_options_calls_api_client_with_chosen_b
     )
 
     assert page.select_one("h1").text == "Letter branding"
-    assert normalize_spaces(page.select_one("div.banner--with-tick").text) == flash_message
+    assert normalize_spaces(page.select_one("div.banner-default-with-tick").text) == flash_message
     mock_update_pool.assert_called_once_with(organisation_one["id"], branding_ids_added)

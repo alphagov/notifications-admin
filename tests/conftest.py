@@ -2978,7 +2978,7 @@ def client_request(request, _logged_in_client, mocker, service_one, fake_nonce):
 
         setattr(object, method_name, blocked_method)
 
-    ELEMENTS_TO_CHECK_FOR_PUNCTUATION = "h1, h2, h3, h4, h5, h6, p, li, .banner--dangerous, label"
+    ELEMENTS_TO_CHECK_FOR_PUNCTUATION = "h1, h2, h3, h4, h5, h6, p, li, .banner-dangerous, label"
 
     class ClientRequest:
         @staticmethod

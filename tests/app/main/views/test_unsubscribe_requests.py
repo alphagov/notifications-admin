@@ -435,7 +435,7 @@ def test_mark_report_as_completed(client_request, mocker, fake_uuid):
         call(f"service-{SERVICE_ONE_ID}-unsubscribe-request-statistics", raise_exception=True),
         call(f"service-{SERVICE_ONE_ID}-unsubscribe-request-reports-summary", raise_exception=True),
     ]
-    assert normalize_spaces(page.select_one("main .banner--with-tick")) == (
+    assert normalize_spaces(page.select_one("main .banner-default-with-tick")) == (
         "Report for yesterday to today marked as completed"
     )
 
