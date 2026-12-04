@@ -19,7 +19,7 @@ class FocusBanner {
     }
 
     // focus any error banners when the page loads
-    const $bannerEl = document.querySelector('.banner-dangerous');
+    const $bannerEl = document.querySelector('.banner--dangerous');
     if ($bannerEl) {
       this.focusBanner($bannerEl);
     }
@@ -27,7 +27,7 @@ class FocusBanner {
     // focus success and error banners when they appear in any content updates
     document.addEventListener('updateContent.onafterupdate', (event) => {
       const el = event.detail.el[0];
-      const $bannerEl = el.classList.contains("banner-dangerous") ? el : el.querySelector(".banner-dangerous");
+      const $bannerEl = el.classList.contains("banner--dangerous") ? el : el.querySelector(".banner--dangerous");
       if ($bannerEl) {
         this.focusBanner($bannerEl);
       }

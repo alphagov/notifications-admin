@@ -128,10 +128,7 @@ def view_template(service_id, template_id):
         return redirect(url_for(".set_sender", service_id=service_id, template_id=template_id))
 
     return render_template(
-        "views/templates/template.html",
-        template=template,
-        user_has_template_permission=user_has_template_permission,
-        extra_spacing_around_flash_messages=False,
+        "views/templates/template.html", template=template, user_has_template_permission=user_has_template_permission
     )
 
 

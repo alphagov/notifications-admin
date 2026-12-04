@@ -198,10 +198,10 @@ def test_remove_platform_admin_prompts_for_confirmation(
     client_request.login(platform_admin_user)
     page = client_request.get("main.remove_platform_admin", user_id=api_user_active["id"])
 
-    assert normalize_spaces(page.select_one("div.banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one("div.banner--dangerous").text) == (
         "Are you sure you want to remove platform admin from this user? Yes, remove"
     )
-    assert page.select_one("div.banner-dangerous form[method=post] button[type=submit]")
+    assert page.select_one("div.banner--dangerous form[method=post] button[type=submit]")
 
 
 @pytest.mark.parametrize(
@@ -272,7 +272,7 @@ def test_archive_user_prompts_for_confirmation(
     client_request.login(platform_admin_user)
     page = client_request.get("main.archive_user", user_id=api_user_active["id"])
 
-    assert "Are you sure you want to archive this user?" in page.select_one("div.banner-dangerous").text
+    assert "Are you sure you want to archive this user?" in page.select_one("div.banner--dangerous").text
 
 
 def test_archive_user_posts_to_user_client(
@@ -330,7 +330,7 @@ def test_archive_user_shows_error_message_if_user_cannot_be_archived(
     assert normalize_spaces(page.select_one("h1").text) == "Platform admin user"
     assert (
         "You cannot archive this user They have the ‘manage settings’ permission for at least one service."
-    ) in normalize_spaces(page.select_one(".banner-dangerous").text)
+    ) in normalize_spaces(page.select_one(".banner--dangerous").text)
 
 
 def test_archive_user_does_not_create_event_if_user_client_raises_unexpected_exception(

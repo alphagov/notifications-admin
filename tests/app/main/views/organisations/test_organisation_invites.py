@@ -136,7 +136,7 @@ def test_cancel_invited_org_user_cancels_user_invitations(
         _follow_redirects=True,
     )
     assert normalize_spaces(page.select_one("h1").text) == "Team members"
-    flash_banner = normalize_spaces(page.select_one("div.banner-default-with-tick").text)
+    flash_banner = normalize_spaces(page.select_one("div.banner--with-tick").text)
     assert flash_banner == f"Invitation cancelled for {sample_org_invite['email_address']}"
     mock_cancel.assert_called_once_with(
         org_id=ORGANISATION_ID,
@@ -151,7 +151,7 @@ def test_accepted_invite_when_other_user_already_logged_in(client_request, mock_
         follow_redirects=True,
         _expected_status=403,
     )
-    assert "This invite is for another email address." in normalize_spaces(page.select_one(".banner-dangerous").text)
+    assert "This invite is for another email address." in normalize_spaces(page.select_one(".banner--dangerous").text)
 
 
 def test_cancelled_invite_opened_by_user(
@@ -539,7 +539,7 @@ class TestEditOrganisationUser:
 
         assert normalize_spaces(page.select_one("h1").text) == "Test User"
 
-        banner = page.select_one(".banner-dangerous")
+        banner = page.select_one(".banner--dangerous")
         assert "Are you sure you want to remove Test User?" in normalize_spaces(banner.contents[0])
         assert banner.form.attrs["action"] == url_for(
             "main.remove_user_from_organisation", org_id=ORGANISATION_ID, user_id=_other_user["id"]
