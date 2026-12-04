@@ -46,6 +46,7 @@ def manage_users(service_id):
         show_search_box=(len(current_service.team_members) > 7),
         form=SearchUsersForm(),
         permissions=permission_options,
+        extra_spacing_around_flash_messages=False,
         active_gov_users_with_manage_service_permission_count=len(active_gov_users_with_manage_service_permission),
     )
 

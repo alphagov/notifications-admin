@@ -1087,7 +1087,7 @@ def test_edit_user_permissions_when_api_gives_error_that_permissions_cannot_be_c
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == expected_error_msg
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == expected_error_msg
 
 
 def test_edit_user_permissions_when_user_is_platform_admin_and_api_gives_error_that_permissions_cannot_be_changed(
@@ -1126,7 +1126,7 @@ def test_edit_user_permissions_when_user_is_platform_admin_and_api_gives_error_t
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "You cannot change this team member’s permissions "
         "A service needs at least 2 team members: "
         "from a public sector organisation "
@@ -1467,7 +1467,7 @@ def test_invite_user(
         _follow_redirects=True,
     )
     assert page.select_one("h1").string.strip() == "Team members"
-    flash_banner = page.select_one("div.banner--with-tick").get_text().strip()
+    flash_banner = page.select_one("div.banner-default-with-tick").get_text().strip()
     assert flash_banner == f"Invite sent to {email_address}"
 
     expected_permissions = {"manage_api_keys", "manage_service", "manage_templates", "send_messages", "view_activity"}
@@ -1559,7 +1559,7 @@ def test_invite_user_with_email_auth_service(
     )
 
     assert page.select_one("h1").string.strip() == "Team members"
-    flash_banner = page.select_one("div.banner--with-tick").get_text().strip()
+    flash_banner = page.select_one("div.banner-default-with-tick").get_text().strip()
     assert flash_banner == "Invite sent to test@example.gov.uk"
 
     expected_permissions = {"manage_api_keys", "manage_service", "manage_templates", "send_messages", "view_activity"}
@@ -1588,7 +1588,7 @@ def test_cancel_invited_user_cancels_user_invitations(
     )
 
     assert normalize_spaces(page.select_one("h1").text) == "Team members"
-    flash_banner = normalize_spaces(page.select_one("div.banner--with-tick").text)
+    flash_banner = normalize_spaces(page.select_one("div.banner-default-with-tick").text)
     assert flash_banner == f"Invitation cancelled for {sample_invite['email_address']}"
     mock_cancel.assert_called_once_with(
         service_id=SERVICE_ONE_ID,
@@ -1849,7 +1849,7 @@ def test_remove_user_from_service_when_user_api_gives_error_x(
         user_id=active_user_with_permissions["id"],
         _follow_redirects=True,
     )
-    error_message = normalize_spaces(page.select_one(".banner--dangerous").text)
+    error_message = normalize_spaces(page.select_one(".banner-dangerous").text)
 
     assert error_message.startswith("You cannot remove this team member")
     assert expected_error_msg in error_message
@@ -1887,7 +1887,7 @@ def test_remove_user_from_service_when_user_api_gives_error_for_platform_admin_u
 
     assert (
         "You cannot remove this team member A service needs at least 2 team members: from a public sector organisation"
-    ) in normalize_spaces(page.select_one(".banner--dangerous").text)
+    ) in normalize_spaces(page.select_one(".banner-dangerous").text)
     assert not mock_event_handler.called
 
 
@@ -2184,7 +2184,7 @@ def test_edit_user_permissions_with_delete_query_shows_banner(
         "main.edit_user_permissions", service_id=service_one["id"], user_id=active_user_with_permissions["id"], delete=1
     )
 
-    banner = page.select_one("div.banner--dangerous")
+    banner = page.select_one("div.banner-dangerous")
     assert banner.contents[0].strip() == "Are you sure you want to remove Test User?"
     assert banner.form.attrs["action"] == url_for(
         "main.remove_user_from_service", service_id=service_one["id"], user_id=active_user_with_permissions["id"]
@@ -3129,7 +3129,7 @@ def test_service_join_request_approved_flash_message(
         _follow_redirects=True,
     )
 
-    flash_banner = normalize_spaces(page.select_one("div.banner--with-tick").text)
+    flash_banner = normalize_spaces(page.select_one("div.banner-default-with-tick").text)
     assert flash_banner == f"{mock_requester['name']} has joined this service"
 
 

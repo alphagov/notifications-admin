@@ -1494,7 +1494,7 @@ def test_should_error_if_all_volumes_zero(
     assert page.select("input[type=text]")[0].get("value") is None
     assert page.select("input[type=text]")[1]["value"] == "0"
     assert page.select("input[type=text]")[2]["value"] == "0,00 0"
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Enter the number of messages you expect to send in the next year"
     )
     assert mock_update_service.called is False
@@ -2290,7 +2290,7 @@ def test_service_verify_reply_to_address(
     else:
         assert "/email-reply-to/add" in back_link["href"]
 
-    assert (page.select_one("div.banner--dangerous") is not None) == expected_failure
+    assert (page.select_one("div.banner-dangerous") is not None) == expected_failure
     assert (
         page.select_one("main p.govuk-body:nth-of-type(1)").text.strip() == "The check is complete."
     ) == expected_success
@@ -2336,7 +2336,7 @@ def test_add_reply_to_email_address_fails_if_notification_not_delivered_in_45_se
         notification_id=notification["id"],
         _optional_args=f"?is_default={False}",
     )
-    expected_banner = page.select_one("div.banner--dangerous")
+    expected_banner = page.select_one("div.banner-dangerous")
     assert "There’s a problem with your reply-to address" in expected_banner.text.strip()
     assert mock_add_reply_to_email_address.called is False
 
@@ -2710,11 +2710,11 @@ def test_confirm_delete_reply_to_email_address(fake_uuid, client_request, get_no
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete this reply-to email address? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner--dangerous form")
-    assert page.select_one(".banner--dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner-dangerous form")
+    assert page.select_one(".banner-dangerous form")["method"] == "post"
 
 
 def test_delete_reply_to_email_address(
@@ -2778,11 +2778,11 @@ def test_confirm_delete_letter_contact_block(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete this contact block? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner--dangerous form")
-    assert page.select_one(".banner--dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner-dangerous form")
+    assert page.select_one(".banner-dangerous form")["method"] == "post"
 
 
 def test_delete_letter_contact_block(
@@ -2987,11 +2987,11 @@ def test_confirm_delete_sms_sender(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "Are you sure you want to delete this text message sender ID? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner--dangerous form")
-    assert page.select_one(".banner--dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner-dangerous form")
+    assert page.select_one(".banner-dangerous form")["method"] == "post"
 
 
 @pytest.mark.parametrize(
@@ -3616,7 +3616,7 @@ def test_service_set_email_branding_add_to_branding_pool_step_choices_yes_or_no(
     if add_to_pool == "yes":
         mock_add_to_branding_pool.assert_called_with(organisation_one["id"], [email_branding_id])
         assert (
-            normalize_spaces(page.select_one("div.banner--with-tick").text)
+            normalize_spaces(page.select_one("div.banner-default-with-tick").text)
             == f"The email branding has been set to {email_branding_name} "
             f"and it has been added to {organisation_one['name']}'s email branding pool"
         )
@@ -3624,7 +3624,7 @@ def test_service_set_email_branding_add_to_branding_pool_step_choices_yes_or_no(
     elif add_to_pool == "no":
         mock_add_to_branding_pool.assert_not_called()
         assert (
-            normalize_spaces(page.select_one("div.banner--with-tick").text)
+            normalize_spaces(page.select_one("div.banner-default-with-tick").text)
             == f"The email branding has been set to {email_branding_name}"
         )
 
@@ -3754,7 +3754,7 @@ def test_service_set_letter_branding_add_to_branding_pool_step_choices_yes_or_no
     if add_to_pool == "yes":
         mock_add_to_branding_pool.assert_called_with(organisation_one["id"], [letter_branding_id])
         assert (
-            normalize_spaces(page.select_one("div.banner--with-tick").text)
+            normalize_spaces(page.select_one("div.banner-default-with-tick").text)
             == f"The letter branding has been set to {letter_branding_name} "
             f"and it has been added to {organisation_one['name']}'s letter branding pool"
         )
@@ -3762,7 +3762,7 @@ def test_service_set_letter_branding_add_to_branding_pool_step_choices_yes_or_no
     elif add_to_pool == "no":
         mock_add_to_branding_pool.assert_not_called()
         assert (
-            normalize_spaces(page.select_one("div.banner--with-tick").text)
+            normalize_spaces(page.select_one("div.banner-default-with-tick").text)
             == f"The letter branding has been set to {letter_branding_name}"
         )
 
@@ -4294,8 +4294,8 @@ def test_switch_email_on_from_tasklist_form(
     page = client_request.post("main.enable_email_channel", service_id=service_one["id"], _follow_redirects=True)
 
     if not confirmed_email_sender_name or not has_email_reply_to_address:
-        assert normalize_spaces(page.select_one(".banner--dangerous h2").text) == ("There is a problem")
-        assert normalize_spaces(page.select_one(".banner--dangerous p").text) == (
+        assert normalize_spaces(page.select_one(".banner-dangerous h2").text) == ("There is a problem")
+        assert normalize_spaces(page.select_one(".banner-dangerous p").text) == (
             "Some of the tasks on this page are incomplete"
         )
     if has_email_reply_to_address and confirmed_email_sender_name:
@@ -4470,8 +4470,8 @@ def test_switch_sms_on_from_tasklist_form_when_tasks_are_not_complete(
         "main.enable_sms_channel", service_id=SERVICE_ONE_ID, channel="sms", _follow_redirects=True
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous h2").text) == ("There is a problem")
-    assert normalize_spaces(page.select_one(".banner--dangerous p").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous h2").text) == ("There is a problem")
+    assert normalize_spaces(page.select_one(".banner-dangerous p").text) == (
         "Some of the tasks on this page are incomplete"
     )
     assert normalize_spaces(page.select_one("h1").text) == "Send text messages"
@@ -4680,7 +4680,7 @@ def test_archive_service_after_confirm(
     mock_event.assert_called_once_with(service_id=SERVICE_ONE_ID, archived_by_id=user["id"])
 
     assert normalize_spaces(page.select_one("h1").text) == "Your services"
-    assert normalize_spaces(page.select_one(".banner--with-tick").text) == "‘service one’ was deleted"
+    assert normalize_spaces(page.select_one(".banner-default-with-tick").text) == "‘service one’ was deleted"
     # The one user which is part of this service has the sample_uuid as it's user ID
     assert call(f"user-{sample_uuid()}") in redis_delete_mock.call_args_list
 
@@ -4730,7 +4730,7 @@ def test_archive_service_prompts_user(
         "main.archive_service",
         service_id=SERVICE_ONE_ID,
     )
-    assert "Are you sure you want to delete" in normalize_spaces(delete_page.select_one(".banner--dangerous").text)
+    assert "Are you sure you want to delete" in normalize_spaces(delete_page.select_one(".banner-dangerous").text)
     assert mock_api.called is False
 
 

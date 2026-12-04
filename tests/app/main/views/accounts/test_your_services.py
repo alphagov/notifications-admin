@@ -495,7 +495,7 @@ def test_should_show_notification_banner_when_newly_activated_user(
         _data={"sms_code": "12345"},
         _follow_redirects=True,
     )
-    banner = page.select(".banner--default")
+    banner = page.select(".banner-default")
     banner_title = page.select_one(".banner-title")
 
     assert len(banner) == 1

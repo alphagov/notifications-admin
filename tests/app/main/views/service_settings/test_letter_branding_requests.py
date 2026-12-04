@@ -800,7 +800,7 @@ def test_letter_branding_option_preview_changes_letter_branding_when_user_confir
         letter_branding=str(UUID(version=4, int=1234)),
     )
     assert page.select_one("h1").text == "Settings"
-    assert normalize_spaces(page.select_one(".banner--default").text) == "You’ve updated your letter branding"
+    assert normalize_spaces(page.select_one(".banner-default").text) == "You’ve updated your letter branding"
 
 
 def test_letter_branding_nhs_page_displays_preview(

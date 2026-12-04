@@ -18,10 +18,10 @@ def test_should_200_for_tour_start(
         template_id=fake_uuid,
     )
 
-    assert normalize_spaces(page.select(".banner--tour .banner-tour__heading")[0].text) == (
+    assert normalize_spaces(page.select(".banner-tour .banner-tour__heading")[0].text) == (
         "Try sending yourself this example"
     )
-    selected_hint = page.select(".banner--tour .govuk-grid-row")[0]
+    selected_hint = page.select(".banner-tour .govuk-grid-row")[0]
     selected_hint_text = normalize_spaces(selected_hint.select(".govuk-body")[0].text)
     assert "greyed-out-step" not in selected_hint["class"]
     assert selected_hint_text == "Every message is sent from a template"
@@ -127,10 +127,10 @@ def test_should_200_for_get_tour_step(
     page = client_request.get("main.tour_step", service_id=SERVICE_ONE_ID, template_id=fake_uuid, step_index=1)
 
     assert "Example text message" in normalize_spaces(page.select_one("title").text)
-    assert normalize_spaces(page.select(".banner--tour .banner-tour__heading")[0].text) == (
+    assert normalize_spaces(page.select(".banner-tour .banner-tour__heading")[0].text) == (
         "Try sending yourself this example"
     )
-    selected_hint = page.select(".banner--tour .govuk-grid-row")[1]
+    selected_hint = page.select(".banner-tour .govuk-grid-row")[1]
     selected_hint_text = normalize_spaces(selected_hint.select(".govuk-body")[0].text)
     assert "greyed-out-step" not in selected_hint["class"]
     assert selected_hint_text == "The template pulls in the data you provide"
@@ -468,10 +468,10 @@ def test_should_200_for_check_tour_notification(
         template_id=fake_uuid,
     )
 
-    assert normalize_spaces(page.select(".banner--tour .banner-tour__heading")[0].text) == (
+    assert normalize_spaces(page.select(".banner-tour .banner-tour__heading")[0].text) == (
         "Try sending yourself this example"
     )
-    selected_hint = page.select(".banner--tour .govuk-grid-row")[1]
+    selected_hint = page.select(".banner-tour .govuk-grid-row")[1]
     selected_hint_text = normalize_spaces(selected_hint.select(".govuk-body")[0].text)
     assert "greyed-out-step" not in selected_hint["class"]
     assert selected_hint_text == "The template pulls in the data you provide"
@@ -566,7 +566,7 @@ def test_shows_link_to_end_tour(
         help=3,
     )
 
-    assert page.select(".banner--tour a")[0]["href"] == url_for(
+    assert page.select(".banner-tour a")[0]["href"] == url_for(
         "main.go_to_dashboard_after_tour",
         service_id=SERVICE_ONE_ID,
         example_template_id="5407f4db-51c7-4150-8758-35412d42186a",

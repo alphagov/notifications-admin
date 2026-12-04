@@ -213,7 +213,7 @@ def test_manage_a_template_email_file(
         delete_link["href"]
         == f"/services/{SERVICE_ONE_ID}/templates/{fake_uuid}/files/{test_data_for_a_template_email_file['id']}?delete=true"  # noqa: E501
     )
-    assert not page.select_one("div.banner--dangerous")
+    assert not page.select_one("div.banner-dangerous")
     page = client_request.get(
         "main.manage_a_template_email_file",
         service_id=SERVICE_ONE_ID,
@@ -221,7 +221,7 @@ def test_manage_a_template_email_file(
         template_email_file_id=test_data_for_a_template_email_file["id"],
         delete=True,
     )
-    banner = page.select_one("div.banner--dangerous")
+    banner = page.select_one("div.banner-dangerous")
     assert (normalize_spaces(banner)) == "Are you sure you want to remove this file? Yes, remove"
     assert (
         banner.select_one("form")["action"]
@@ -271,7 +271,7 @@ def test_post_delete_to_manage_a_template_email_file_updates_and_redirects(
         archive_email_file_ids=[test_data_for_a_template_email_file["id"]],
     )
     assert normalize_spaces(page.select_one("h1.folder-heading")) == "sample template"
-    assert normalize_spaces(page.select_one(".banner--with-tick")) == "‘test_file_1.csv’ has been removed"
+    assert normalize_spaces(page.select_one(".banner-default-with-tick")) == "‘test_file_1.csv’ has been removed"
 
 
 def test_manage_a_template_email_file_raises_404_for_invalid_template_email_file_id(
@@ -810,7 +810,7 @@ def test_make_live_endpoint_calls_update_with_correct_args(
     assert mock_template_update.call_args_list == expected_calls
     assert mock_template_email_file_update.call_args_list == [call(pending=False)]
     assert normalize_spaces(page.select_one("h1.folder-heading")) == "sample template"
-    assert normalize_spaces(page.select_one(".banner--with-tick")) == "‘test_file_1.csv’ attached to template"
+    assert normalize_spaces(page.select_one(".banner-default-with-tick")) == "‘test_file_1.csv’ attached to template"
 
 
 @pytest.mark.parametrize("pending", [True, False])

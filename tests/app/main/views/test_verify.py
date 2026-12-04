@@ -215,7 +215,7 @@ def test_verify_email_shows_flash_message_if_token_expired(
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
         "The link in the email we sent you has expired. We’ve sent you a new one."
     )
 
@@ -233,7 +233,7 @@ def test_verify_email_redirects_to_sign_in_if_user_active(
     page = client_request.get("main.verify_email", token="notreal", _follow_redirects=True)
 
     assert page.select_one("h1").text == "Sign in"
-    flash_banner = page.select_one("div.banner--dangerous").string.strip()
+    flash_banner = page.select_one("div.banner-dangerous").string.strip()
     assert flash_banner == "That verification link has expired."
 
 

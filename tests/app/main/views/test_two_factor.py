@@ -247,7 +247,7 @@ def test_two_factor_sms_should_return_error_if_new_password_not_encrypted(
     assert "Error during new password decryption for user id 6ce466d0-fd6a-11e5-82f5-e0accb9d11a6" in caplog.messages
 
     assert page.select_one("h1").string == "Sign in"
-    assert page.select_one(".banner--dangerous").text.strip() == (
+    assert page.select_one(".banner-dangerous").text.strip() == (
         "There was a problem with your password. Please try again."
     )
 
@@ -277,7 +277,7 @@ def test_two_factor_sms_should_return_error_if_new_password_encrypted_with_wrong
     assert "Error during new password decryption for user id 6ce466d0-fd6a-11e5-82f5-e0accb9d11a6" in caplog.messages
 
     assert page.select_one("h1").string == "Sign in"
-    assert page.select_one(".banner--dangerous").text.strip() == (
+    assert page.select_one(".banner-dangerous").text.strip() == (
         "There was a problem with your password. Please try again."
     )
 
@@ -485,7 +485,7 @@ def test_two_factor_email_link_is_invalid(client_request):
     )
 
     assert (
-        normalize_spaces(page.select_one(".banner--dangerous").text)
+        normalize_spaces(page.select_one(".banner-dangerous").text)
         == "There’s something wrong with the link you’ve used."
     )
 

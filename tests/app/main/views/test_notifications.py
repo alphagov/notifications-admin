@@ -935,7 +935,7 @@ def test_show_cancel_letter_confirmation(client_request, mocker, fake_uuid, mock
         notification_id=fake_uuid,
     )
 
-    flash_message = normalize_spaces(page.select_one("div.banner--dangerous").text)
+    flash_message = normalize_spaces(page.select_one("div.banner-dangerous").text)
 
     assert "Are you sure you want to cancel sending this letter?" in flash_message
 
@@ -986,7 +986,7 @@ def test_cancel_letter_catches_errors_from_API(
     )
 
     assert page.select_one("h1").text.strip() == "Letter"
-    assert page.select_one("div.banner--dangerous").text.strip() == error_message
+    assert page.select_one("div.banner-dangerous").text.strip() == error_message
 
 
 @pytest.mark.parametrize("notification_type", ["sms", "email"])
