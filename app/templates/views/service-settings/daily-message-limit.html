@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/ajax-block.html" import ajax_block %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 
 {% set page_title = "Daily {} limit".format(1|message_count_noun(daily_limit_type)) %}
@@ -18,14 +18,14 @@
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
-        {{ page_header(page_title) }}
+        {{ govuk_page_header(page_title) }}
         <p class="govuk-body">
             You can send up to <span class="govuk-!-font-tabular-numbers">{{ current_service.get_message_limit(daily_limit_type)|message_count(daily_limit_type) }}</span> per day.
         </p>
 
         {{ ajax_block(partials, updates_url, 'remaining_limit') }}
 
-        <h2 class="heading-medium">If you need to change the daily {{ 1|message_count_noun(daily_limit_type) }} limit</h2>
+        <h2 class="govuk-heading-m">If you need to change the daily {{ 1|message_count_noun(daily_limit_type) }} limit</h2>
 
         <p class="govuk-body">
             <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.support') }}">Contact us</a> and let us know:
