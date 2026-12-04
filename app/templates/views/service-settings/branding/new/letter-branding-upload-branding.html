@@ -16,11 +16,11 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-three-quarters">
-      <p class="govuk-body">
-        {% if branding_choice == 'organisation' %}
-          {{ current_service.organisation.name }} branding is not set up yet.
-        {% endif %}
-      </p>
+      {% if branding_choice == 'organisation' %}
+        <p class="govuk-body">
+            {{ current_service.organisation.name }} branding is not set up yet.
+        </p>
+      {% endif %}
       <p class="govuk-body">
         Your letter branding logo must be saved as an SVG file.
       </p>
