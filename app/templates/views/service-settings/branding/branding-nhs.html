@@ -2,7 +2,7 @@
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "components/page-footer.html" import page_footer %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/branding-preview.html" import email_branding_preview %}
 {% from "components/branding-preview.html" import letter_branding_preview %}
 
@@ -22,7 +22,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header(page_title) }}
+  {{ govuk_page_header(page_title) }}
 
   <p class="govuk-body">
     {{ branding_type|capitalize }}s from {{ current_service.name }} will look like this.
@@ -34,7 +34,7 @@
     {{ letter_branding_preview(nhs_branding_id, title="Preview of new letter branding") }}
   {% endif %}
 
-  <h2 class="heading-medium">Before you continue</h2>
+  <h2 class="govuk-heading-m">Before you continue</h2>
 
   <p class="govuk-body">Make sure you’re allowed to use NHS branding.</p>
 

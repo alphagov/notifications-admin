@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "components/form.html" import form_wrapper %}
 {% from "components/branding-preview.html" import custom_email_branding_preview %}
@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block maincolumn_content %}
-  {{ page_header('Preview your email branding') }}
+  {{ govuk_page_header('Preview your email branding') }}
 
   <p class="govuk-body">
     This is a preview of what emails from {{ current_service.name }} will look like.
@@ -22,7 +22,7 @@
 
   {{ custom_email_branding_preview(email_preview_data, title="Preview of new email branding") }}
 
-  <h2 class="heading-medium">Add alternative text (alt text)</h2>
+  <h2 class="govuk-heading-m">Add alternative text (alt text)</h2>
   {% call form_wrapper() %}
     <p class="govuk-body">
       Alt text is for people who cannot see your logo. It will be:

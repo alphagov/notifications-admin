@@ -2,6 +2,7 @@
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "components/form.html" import form_wrapper %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block service_page_title %}
   Data retention period
@@ -12,7 +13,8 @@
 {% endblock %}
 
 {% block maincolumn_content %}
-  <h1 class="heading-large">Data retention period</h1>
+
+  {{ govuk_page_header('Data retention period') }}  
 
   {% if single_retention_period %}
     <p class="govuk-body">Your current data retention period is {{ single_retention_period }} days.</p>

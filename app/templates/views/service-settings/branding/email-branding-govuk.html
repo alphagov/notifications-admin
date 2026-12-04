@@ -2,7 +2,7 @@
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "components/page-footer.html" import page_footer %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/branding-preview.html" import email_branding_preview %}
 
 {% set page_title = 'Confirm email branding ' %}
@@ -19,7 +19,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header(page_title) }}
+  {{ govuk_page_header(page_title) }}
 
   <p class="govuk-body">
     Emails from {{ current_service.name }} will look like this.
@@ -27,7 +27,7 @@
 
   {{ email_branding_preview('__NONE__', title="Preview of new email branding") }}
 
-  <h2 class="heading-medium">Before you continue</h2>
+  <h2 class="govuk-heading-m">Before you continue</h2>
 
   <p class="govuk-body">You can only use GOV.UK branding if people go to GOV.UK to access your service.</p>
 
