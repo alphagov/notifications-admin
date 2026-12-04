@@ -406,7 +406,7 @@ def test_new_user_accept_invite_with_malformed_token(
     page = client_request.get(admin_endpoint, token="thisisnotarealtoken", _follow_redirects=True)
 
     assert (
-        normalize_spaces(page.select_one(".banner-dangerous").text)
+        normalize_spaces(page.select_one(".banner--dangerous").text)
         == "Something’s wrong with this link. Make sure you’ve copied the whole thing."
     )
 
@@ -476,7 +476,7 @@ def test_signed_in_existing_user_cannot_use_anothers_invite(
         _expected_status=403,
     )
     assert page.select_one("h1").string.strip() == "You’re not allowed to see this page"
-    flash_banners = page.select("div.banner-dangerous")
+    flash_banners = page.select("div.banner--dangerous")
     assert len(flash_banners) == 1
     banner_contents = normalize_spaces(flash_banners[0].text)
     assert "You’re signed in as test@user.gov.uk." in banner_contents

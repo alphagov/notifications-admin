@@ -441,9 +441,9 @@ def test_post_choose_upload_letter_attachment_when_file_is_malformed(
             _data={"file": file},
             _expected_status=400,
         )
-    assert page.select_one("div.banner-dangerous").find("h1").text == "There’s a problem with your file"
+    assert page.select_one("div.banner--dangerous").find("h1").text == "There’s a problem with your file"
     assert (
-        page.select_one("div.banner-dangerous").find("p").text
+        page.select_one("div.banner--dangerous").find("p").text
         == "Notify cannot read this PDF - save a new copy and try again"
     )
     assert normalize_spaces(page.select_one("input[type=file]")["data-button-text"]) == "Upload your file again"

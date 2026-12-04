@@ -674,7 +674,7 @@ def test_upload_csv_file_with_empty_message_shows_check_page_with_errors(
     with client_request.session_transaction() as session:
         assert "file_uploads" not in session
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to check you have content for the empty message in 1 row."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
@@ -723,7 +723,7 @@ def test_upload_csv_file_with_very_long_placeholder_shows_check_page_with_errors
     with client_request.session_transaction() as session:
         assert "file_uploads" not in session
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to shorten the messages in 2 rows."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
@@ -779,7 +779,7 @@ def test_upload_csv_file_with_bad_postal_address_shows_check_page_with_errors(
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to fix 8 addresses."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
@@ -835,7 +835,7 @@ def test_upload_csv_file_with_bad_bfpo_postal_address_shows_check_page_with_erro
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to fix 1 address."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
@@ -880,7 +880,7 @@ def test_upload_csv_file_with_international_letters_permission_shows_appropriate
         _follow_redirects=True,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to fix 2 addresses."
     )
     assert [normalize_spaces(row.text) for row in page.select("tbody tr")] == [
@@ -1042,7 +1042,7 @@ def test_upload_csv_file_with_missing_columns_shows_error(
 
     assert page.select_one("input[type=file]").has_attr("accept")
     assert page.select_one("input[type=file]")["accept"] == ".csv,.xlsx,.xls,.ods,.xlsm,.tsv"
-    assert normalize_spaces(page.select(".banner-dangerous")[0].text) == expected_error
+    assert normalize_spaces(page.select(".banner--dangerous")[0].text) == expected_error
 
 
 def test_upload_csv_file_limits_number_of_columns_displayed_when_error(
@@ -1077,7 +1077,7 @@ def test_upload_csv_file_limits_number_of_columns_displayed_when_error(
     )
 
     assert "We found more than one column called ‘phone number’" in normalize_spaces(
-        page.select_one(".banner-dangerous").text
+        page.select_one(".banner--dangerous").text
     )
     assert len(page.select(".govuk-table__head .govuk-table__header")) == 513  # 512 + visually-hidden 'Row in file'
     assert len(page.select(".govuk-table__cell")) == 1_024  # 512 × 2 rows of data (roe header has a different class)
@@ -1505,7 +1505,7 @@ def test_send_one_off_has_correct_page_title(
     )
     assert page.select_one("h1").text.strip() == "Send ‘Two week reminder’"
 
-    assert len(page.select(".banner-tour")) == 0
+    assert len(page.select(".banner--tour")) == 0
 
 
 @pytest.mark.parametrize(
@@ -3623,9 +3623,9 @@ def test_check_messages_shows_too_many_messages_errors(
     )
 
     assert page.select_one("h1").text.strip() == "Too many recipients"
-    assert page.select_one("div.banner-dangerous").find("a").text.strip() == "trial mode"
+    assert page.select_one("div.banner--dangerous").find("a").text.strip() == "trial mode"
 
-    assert normalize_spaces(page.select("div.banner-dangerous p")[1]) == expected_msg
+    assert normalize_spaces(page.select("div.banner--dangerous p")[1]) == expected_msg
 
 
 @pytest.mark.parametrize(
@@ -3682,7 +3682,7 @@ def test_check_messages_shows_too_many_international_sms_messages_errors(
     )
 
     assert page.select_one("h1").text.strip() == "Too many international phone numbers"
-    assert normalize_spaces(page.select("div.banner-dangerous p")[1]) == expected_msg
+    assert normalize_spaces(page.select("div.banner--dangerous p")[1]) == expected_msg
 
 
 @pytest.mark.parametrize(
@@ -3757,7 +3757,7 @@ def test_check_messages_shows_trial_mode_error(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one("div.banner-dangerous")) == expected_error
+    assert normalize_spaces(page.select_one("div.banner--dangerous")) == expected_error
 
 
 @pytest.mark.parametrize(
@@ -3819,7 +3819,7 @@ def test_check_messages_shows_trial_mode_error_for_letters(
         _test_page_title=False,
     )
 
-    error = page.select(".banner-dangerous")
+    error = page.select(".banner--dangerous")
 
     if error_should_be_shown:
         assert normalize_spaces(error[0].text) == (
@@ -3914,7 +3914,7 @@ def test_check_messages_shows_data_errors_before_trial_mode_errors_for_letters(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with example.csv You need to fix 2 addresses."
     )
     assert not page.select(".govuk-table__body .govuk-table__header a")
@@ -3956,7 +3956,7 @@ def test_warns_if_file_sent_already(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "These messages have already been sent today If you need to resend them, rename the file and upload it again."
     )
 
@@ -3998,7 +3998,7 @@ def test_check_messages_column_error_doesnt_show_optional_columns(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "There’s a problem with your column names "
         "Your file needs at least 3 address columns, for example ‘address line 1’, "
         "‘address line 2’ and ‘address line 3’. "
@@ -4138,7 +4138,7 @@ def test_letters_from_csv_files_dont_have_download_link(
         **extra_args,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == normalize_spaces(
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == normalize_spaces(
         "You cannot send this letter In trial mode you can only preview how your letters will look"
     )
 
@@ -4265,7 +4265,7 @@ def test_send_one_off_letter_errors_in_trial_mode(
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select(".banner-dangerous")) == normalize_spaces(
+    assert normalize_spaces(page.select(".banner--dangerous")) == normalize_spaces(
         "You cannot send this letter In trial mode you can only preview how your letters will look"
     )
 
@@ -4342,7 +4342,7 @@ def test_check_messages_shows_over_max_row_error(
         _test_page_title=False,
     )
 
-    assert " ".join(page.select_one("div.banner-dangerous").text.split()) == (
+    assert " ".join(page.select_one("div.banner--dangerous").text.split()) == (
         "Your file has too many rows Notify can process up to 11,111 rows at once. Your file has 99,999 rows."
     )
 
@@ -4384,7 +4384,7 @@ def test_check_notification_shows_preview(client_request, service_one, fake_uuid
     )
 
     # assert tour not visible
-    assert not page.select(".banner-tour")
+    assert not page.select(".banner--tour")
 
     # post to send_notification with help=0 to ensure no back link is then shown
     assert page.select_one("form")["action"] == url_for(
@@ -4729,8 +4729,8 @@ def test_send_notification_shows_error_if_400(
         "main.send_notification", service_id=service_one["id"], template_id=fake_uuid, _expected_status=200
     )
 
-    assert normalize_spaces(page.select(".banner-dangerous h1")[0].text) == expected_h1
-    assert normalize_spaces(page.select(".banner-dangerous p")[0].text) == expected_err_details
+    assert normalize_spaces(page.select(".banner--dangerous h1")[0].text) == expected_h1
+    assert normalize_spaces(page.select(".banner--dangerous p")[0].text) == expected_err_details
     assert not page.select_one("input[type=submit]")
 
 
@@ -4759,8 +4759,8 @@ def test_send_notification_shows_email_error_in_trial_mode(
         _expected_status=200,
     )
 
-    assert normalize_spaces(page.select(".banner-dangerous h1")[0].text) == "You cannot send to this email address"
-    assert normalize_spaces(page.select(".banner-dangerous p")[0].text) == (
+    assert normalize_spaces(page.select(".banner--dangerous h1")[0].text) == "You cannot send to this email address"
+    assert normalize_spaces(page.select(".banner--dangerous p")[0].text) == (
         "In trial mode you can only send to yourself and members of your team"
     )
 
@@ -5147,7 +5147,7 @@ def test_can_send_from_emergency_contact_list_with_error_rows(
         _follow_redirects=True,
         emergency_contact=True,
     )
-    assert not page.select_one(".banner-dangerous")
+    assert not page.select_one(".banner--dangerous")
     assert page.select_one(".govuk-button").text.strip() == "Send 1 text message"
 
 
@@ -5182,5 +5182,5 @@ def test_job_not_from_emergency_contact_list_with_error_rows(
         _test_page_title=False,
         _follow_redirects=True,
     )
-    assert "There’s a problem with example.csv" in page.select_one(".banner-dangerous").text.strip()
-    assert "You need to fix 1 phone number." in page.select_one(".banner-dangerous").text.strip()
+    assert "There’s a problem with example.csv" in page.select_one(".banner--dangerous").text.strip()
+    assert "You need to fix 1 phone number." in page.select_one(".banner--dangerous").text.strip()
