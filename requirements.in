@@ -43,3 +43,6 @@ opentelemetry-instrumentation-jinja2
 opentelemetry-instrumentation-redis
 opentelemetry-instrumentation-requests
 opentelemetry-instrumentation-urllib3
+
+# temporarily pinning below dependencies because they cause the tests to fail
+wtforms==3.2.2
