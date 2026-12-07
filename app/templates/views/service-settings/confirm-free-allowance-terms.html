@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/form.html" import form_wrapper %}
 {% from "components/page-footer.html" import page_footer %}
 
@@ -19,7 +19,7 @@
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
-        {{ page_header(page_title) }}
+        {{ govuk_page_header(page_title) }}
 
         <p class="govuk-body">
             If your service is eligible, it will get an annual allowance of free text messages.
