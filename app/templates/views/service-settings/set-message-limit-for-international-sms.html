@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/ajax-block.html" import ajax_block %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
@@ -20,7 +20,7 @@
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
-        {{ page_header(page_title) }}
+        {{ govuk_page_header(page_title) }}
         <p class="govuk-body">
             Number of international text messages the service is allowed to send each day.
         </p>
