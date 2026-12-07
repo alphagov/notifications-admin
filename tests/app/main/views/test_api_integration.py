@@ -608,7 +608,7 @@ def test_should_show_confirm_revoke_api_key(
         key_id=fake_uuid,
         _test_page_title=False,
     )
-    assert normalize_spaces(page.select(".banner-dangerous")[0].text) == (
+    assert normalize_spaces(page.select(".banner--dangerous")[0].text) == (
         "Are you sure you want to revoke ‘some key name’? "
         "You will not be able to use this API key to connect to GOV.UK Notify. "
         "Yes, revoke this API key"

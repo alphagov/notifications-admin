@@ -1,14 +1,13 @@
 @use 'govuk/helpers' as *;
 
-%banner,
 .banner,
-.banner-default {
+.banner--default {
 
   @include govuk-font(19, $weight: bold);
   color: govuk-functional-colour(success);
   display: block;
   padding: govuk-spacing(3);
-  margin: govuk-spacing(3) 0 govuk-spacing(6) 0;
+  margin-bottom: govuk-spacing(8);
   text-align: left;
   position: relative;
   clear: both;
@@ -39,14 +38,8 @@
 
 }
 
-%banner-with-tick,
-.banner-with-tick {
+.banner--with-tick {
   padding: govuk-spacing(3) (govuk-spacing(6) + govuk-spacing(3)) govuk-spacing(3) govuk-spacing(3);
-}
-
-.banner-default-with-tick {
-  @extend %banner;
-  @extend %banner-with-tick;
 }
 
 .banner__icon {
@@ -54,14 +47,11 @@
   margin-right: govuk-spacing(6) - 19px;
 }
 
-.banner-dangerous {
-
-  @extend %banner;
+.banner--dangerous {
   @include govuk-font(19, $weight: bold);
   background: govuk-colour("white");
   color: govuk-functional-colour(text);
   border: 5px solid govuk-functional-colour(error);
-  margin: 15px 0;
   text-align: left;
 
   .list {
@@ -74,9 +64,8 @@
 
 }
 
-.banner-tour {
+.banner--tour {
 
-  @extend %banner;
   background: govuk-functional-colour(brand);
   color: govuk-functional-colour(inverse-text);
   margin-top: 10px;
@@ -223,4 +212,9 @@
     margin-top: -1 * govuk-spacing(6);
     border-top: none;
   }
+}
+
+// when flash banner is followed by a notification-banner or error-summary then we reduce the bottom margin to 30/20px
+.banner:has(+ :is(.govuk-notification-banner, .govuk-error-summary)) {
+  margin-bottom: govuk-spacing(6);
 }

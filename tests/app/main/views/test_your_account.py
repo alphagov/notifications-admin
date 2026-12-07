@@ -331,11 +331,11 @@ def test_confirm_delete_mobile_number(client_request, api_user_active_email_auth
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "Are you sure you want to delete your mobile number from Notify? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner-dangerous form")
-    assert page.select_one(".banner-dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner--dangerous form")
+    assert page.select_one(".banner--dangerous form")["method"] == "post"
 
 
 def test_delete_mobile_number(client_request, api_user_active_email_auth, mocker):
@@ -773,11 +773,11 @@ def test_confirm_delete_security_key(client_request, platform_admin_user, webaut
         _test_page_title=False,
     )
 
-    assert normalize_spaces(page.select_one(".banner-dangerous").text) == (
+    assert normalize_spaces(page.select_one(".banner--dangerous").text) == (
         "Are you sure you want to delete this security key? Yes, delete"
     )
-    assert "action" not in page.select_one(".banner-dangerous form")
-    assert page.select_one(".banner-dangerous form")["method"] == "post"
+    assert "action" not in page.select_one(".banner--dangerous form")
+    assert page.select_one(".banner--dangerous form")["method"] == "post"
 
 
 def test_delete_security_key(client_request, platform_admin_user, webauthn_credential, mocker):
@@ -816,7 +816,7 @@ def test_delete_security_key_handles_last_credential_error(
     )
     assert "Manage ‘Test credential’" in page.select_one("h1").text
     expected_message = "You cannot delete your last security key."
-    assert expected_message in page.select_one("div.banner-dangerous").text
+    assert expected_message in page.select_one("div.banner--dangerous").text
 
 
 @pytest.mark.parametrize(
