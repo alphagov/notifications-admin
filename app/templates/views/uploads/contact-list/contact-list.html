@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/big-number.html" import big_number %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
 
@@ -14,7 +14,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header(contact_list.original_file_name) }}
+  {{ govuk_page_header(contact_list.original_file_name) }}
 
   <p class="govuk-body">
     Uploaded by {{ contact_list.created_by }} {{ contact_list.created_at|format_datetime_human }}.
