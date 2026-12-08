@@ -61,14 +61,16 @@ class JSONModel(SerialisedModel, ABC):
         self._dict = _dict or {}
         for property, type_ in get_annotations(type(self)).items():
             if property in self._dict:
-                if isclass(type_) and _NON_COERCIBLE_TYPES.intersection(type_.mro()):
-                    value = self._dict[property]
-                else:
-                    value = self.coerce_value_to_type(property, self._dict[property], type_)
+                value = self.coerce_value_to_type(property, self._dict[property], type_)
                 setattr(self, property, value)
 
     def __bool__(self):
         return self._dict != {}
+
+    def coerce_value_to_type(self, property, value, type_):
+        if isclass(type_) and _NON_COERCIBLE_TYPES.intersection(type_.mro()):
+            return self._dict[property]
+        return super().coerce_value_to_type(property, value, type_)
 
 
 class ModelList(SerialisedModelCollection):
