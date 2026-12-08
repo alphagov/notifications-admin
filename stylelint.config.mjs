@@ -20,6 +20,7 @@ export default {
     "declaration-property-value-keyword-no-deprecated": [
       true,
       { "ignoreKeywords": ["break-word"] }
-    ]
+    ],
+    "selector-not-notation": null
   }
 }
