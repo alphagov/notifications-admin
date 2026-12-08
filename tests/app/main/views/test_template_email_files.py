@@ -981,7 +981,7 @@ def test_get_upload_file_page(
     if expected_status > 200:
         return
 
-    assert normalize_spaces(page.select_one("h1").text) == "Add a file"
+    assert normalize_spaces(page.select_one("h1").text) == "Attach a file"
 
     assert page.select_one(".govuk-back-link")["href"] == expected_back_link(
         service_id=SERVICE_ONE_ID,
