@@ -561,6 +561,13 @@ $govuk-touch-target-size: ($govuk-checkboxes-size + $govuk-touch-target-gutter);
   // default small padding
   padding-top: govuk-spacing(3);
 
+  // there are pages where main's first child is grid structure, so a mixture of old and
+  // new pages produces double margin. If first child is not one of the banners,
+  // then set padding to 0
+  &:has(> div:first-child:not(.banner, .govuk-error-summary, .govuk-notification-banner)) {
+    padding-top: 0; 
+  }
+
   // zero padding if the direct first child is a heading-large or heading-medium
   &:has(> :first-child:is(.heading-large, .heading-medium)) {
     padding-top: 0;
