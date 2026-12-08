@@ -366,7 +366,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
             "third key "
             "Revoke third key "
             "API key Team and guest list – limits who you can send to "
-            "Created by an archived user 2 years ago "
+            "Created by an archived user 3 years ago "
             "Last used today"
         ),
     ]
@@ -406,7 +406,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
         (
             # Created
             (
-                "2 years ago",
+                "3 years ago",
                 "2024-04-04 04:04:04+00:00",
                 "2024-04-04 04:04:04+00:00",
             ),

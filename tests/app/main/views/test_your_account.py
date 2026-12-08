@@ -590,7 +590,7 @@ def test_should_show_security_keys_page(
     cred_1_lhs = cred_1.select_one(".govuk-summary-list__key")
     cred_2_lhs = cred_2.select_one(".govuk-summary-list__key")
 
-    assert normalize_spaces(cred_1_lhs.text) == "Test credential Last used 4 years ago"
+    assert normalize_spaces(cred_1_lhs.text) == "Test credential Last used 5 years ago"
     assert normalize_spaces(cred_2_lhs.text) == "Another test credential Never used (registered 1 year, 5 months ago)"
     manage_link = cred_1.select_one(".govuk-summary-list__value a")
     assert normalize_spaces(manage_link.text) == "Manage Test credential"
