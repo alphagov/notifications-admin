@@ -170,9 +170,7 @@ def delivery_status_callback(service_id):
         return redirect(url_for(back_link, service_id=service_id))
 
     return render_template(
-        "views/api/callbacks/delivery-status-callback.html",
-        back_link=back_link,
-        form=form,
+        "views/api/callbacks/delivery-status-callback.html", back_link=back_link, form=form, error_summary_enabled=True
     )
 
 
@@ -198,8 +196,7 @@ def received_text_messages_callback(service_id):
         )
         return redirect(url_for(".api_callbacks", service_id=service_id))
     return render_template(
-        "views/api/callbacks/received-text-messages-callback.html",
-        form=form,
+        "views/api/callbacks/received-text-messages-callback.html", form=form, error_summary_enabled=True
     )
 
 
@@ -225,9 +222,7 @@ def returned_letters_callback(service_id):
         return redirect(url_for(back_link, service_id=service_id))
 
     return render_template(
-        "views/api/callbacks/returned-letters-callback.html",
-        back_link=back_link,
-        form=form,
+        "views/api/callbacks/returned-letters-callback.html", back_link=back_link, form=form, error_summary_enabled=True
     )
 
 

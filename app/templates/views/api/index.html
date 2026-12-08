@@ -1,5 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "govuk_frontend_jinja/components/details/macro.html" import govukDetails %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% block service_page_title %}
   API integration
@@ -7,9 +8,7 @@
 
 {% block maincolumn_content %}
 
-  <h1 class="heading-medium bottom-gutter-3-2">
-    API integration
-  </h1>
+  {{ govuk_page_header('API integration', size='m') }}
 
   <nav class="govuk-grid-row">
     <div class="govuk-grid-column-one-third govuk-!-margin-bottom-3">
