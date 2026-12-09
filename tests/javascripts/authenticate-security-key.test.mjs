@@ -9,6 +9,8 @@ jest.unstable_mockModule('../../app/assets/javascripts/esm/utils.mjs', () => ({
 
 let AuthenticateSecurityKey;
 let locationAssign;
+let decode;
+let encode;
 
 beforeAll( async() => {
   const CBOR = await import('cbor2');
