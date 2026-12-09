@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/form.html" import form_wrapper %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 
@@ -21,7 +21,7 @@
 
 {% block maincolumn_content %}
 
-    {{ page_header(report.title|sentence_case) }}
+    {{ govuk_page_header(report.title|sentence_case) }}
 
 
 {% if not report.completed %}
