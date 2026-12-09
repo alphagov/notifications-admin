@@ -87,7 +87,7 @@ def activate_user(user_id):
     if organisation_id:
         return redirect(url_for("main.organisation_dashboard", org_id=organisation_id))
 
-    if user.default_organisation.can_ask_to_join_a_service:
+    if user.default_organisation and user.default_organisation.can_ask_to_join_a_service:
         message = Markup(
             """
             <h2 class="banner-title">You have created a GOV.UK Notify account</h2>
