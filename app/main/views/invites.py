@@ -88,6 +88,7 @@ def accept_org_invite(token):
 
     if invited_org_user.status == "cancelled":
         organisation = Organisation.from_id(invited_org_user.organisation)
+        assert organisation  # type narrowing
         return render_template(
             "views/cancelled-invitation.html",
             from_user=invited_org_user.invited_by.name,

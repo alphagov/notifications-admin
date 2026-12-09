@@ -123,7 +123,9 @@ def add_organisation_from_nhs_local_service(service_id):
     search_form = SearchByNameForm()
 
     if form.validate_on_submit():
-        Organisation.from_id(form.organisations.data).associate_service(service_id)
+        organisation = Organisation.from_id(form.organisations.data)
+        assert organisation  # type narrowing
+        organisation.associate_service(service_id)
         return redirect(
             url_for(
                 ".service_agreement",
