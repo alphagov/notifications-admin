@@ -71,6 +71,27 @@ def test_should_redirect_to_add_service_when_sms_code_is_correct(
     mock_check_verify_code.assert_called_once_with(api_user_active["id"], "12345", "sms")
 
 
+def test_should_still_work_if_users_email_doesnt_match_known_org(
+    client_request,
+    api_user_active,
+    mocker,
+):
+    api_user_active["current_session_id"] = str(uuid.UUID(int=1))
+    mocker.patch("app.user_api_client.get_user", return_value=api_user_active)
+    mocker.patch("app.organisations_client.get_organisation_by_domain", return_value=None)
+
+    with client_request.session_transaction() as session:
+        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        # user's only just created their account so no session in the cookie
+        session.pop("current_session_id", None)
+
+    client_request.post(
+        "main.verify",
+        _data={"sms_code": "12345"},
+        _expected_redirect=url_for("main.add_service"),
+    )
+
+
 def test_should_activate_user_after_verify(
     client_request,
     mocker,

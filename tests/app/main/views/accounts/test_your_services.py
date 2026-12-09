@@ -164,29 +164,58 @@ def test_your_services_should_show_your_services_page_if_no_services(
     assert page.select_one("main h2")["class"][0] == "govuk-visually-hidden"
 
 
+@pytest.mark.parametrize(
+    "organisation, expected_buttons",
+    (
+        (
+            organisation_json(can_ask_to_join_a_service=True),
+            [
+                (
+                    "Add a new service",
+                    "main.add_service",
+                ),
+                (
+                    "Join an existing service",
+                    "main.join_service_choose_service",
+                ),
+            ],
+        ),
+        (
+            organisation_json(can_ask_to_join_a_service=False),
+            [
+                (
+                    "Add a new service",
+                    "main.add_service",
+                ),
+            ],
+        ),
+        (
+            None,
+            [
+                (
+                    "Add a new service",
+                    "main.add_service",
+                ),
+            ],
+        ),
+    ),
+)
 def test_your_services_should_show_join_service_button(
     client_request,
     mocker,
     mock_get_non_empty_organisations_and_services_for_user,
+    organisation,
+    expected_buttons,
 ):
     mocker.patch(
         "app.organisations_client.get_organisation_by_domain",
-        return_value=organisation_json(can_ask_to_join_a_service=True),
+        return_value=organisation,
     )
     page = client_request.get("main.your_services")
 
     assert [
         (normalize_spaces(button.text), button["href"]) for button in page.select("main a.govuk-button--secondary")
-    ] == [
-        (
-            "Add a new service",
-            url_for("main.add_service"),
-        ),
-        (
-            "Join an existing service",
-            url_for("main.join_service_choose_service"),
-        ),
-    ]
+    ] == [(text, url_for(endpoint)) for text, endpoint in expected_buttons]
 
 
 @pytest.mark.parametrize(
