@@ -1326,6 +1326,7 @@ def link_service_to_organisation(service_id):
 
             # if it's a GP in trial mode, we need to set their daily sms_message_limit to 0
             organisation = Organisation.from_id(form.organisations.data)
+            assert organisation  # type narrowing
             if current_service.trial_mode and organisation.organisation_type == Organisation.TYPE_NHS_GP:
                 current_service.update(sms_message_limit=0)
 
