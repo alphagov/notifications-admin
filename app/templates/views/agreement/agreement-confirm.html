@@ -1,7 +1,7 @@
 {% extends "withnav_template.html" %}
 {% from "components/form.html" import form_wrapper %}
 {% from "components/page-footer.html" import page_footer %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 
 {% block per_page_title %}
@@ -19,9 +19,9 @@
   <div class="govuk-grid-column-five-sixths">
     <span class="govuk-caption-xl">Accept our data processing and financial agreement</span>
 
-    {{ page_header('Confirm that you accept the agreement') }}
+    {{ govuk_page_header('Confirm that you accept the agreement') }}
 
-    {% call form_wrapper(class='top-gutter') %}
+    {% call form_wrapper() %}
 
       {% if current_service.organisation.agreement_signed_on_behalf_of_name and current_service.organisation.agreement_signed_on_behalf_of_email_address %}
         <p class="govuk-body">
