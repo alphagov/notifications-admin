@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
 
@@ -14,7 +14,7 @@
 
 {% block maincolumn_content %}
 
-{{ page_header('Returned letters for {}'.format(reported_at|format_date_normal)) }}
+{{ govuk_page_header('Returned letters for {}'.format(reported_at|format_date_normal)) }}
 
 {% if orphaned_count %}
 <p class="govuk-body">
