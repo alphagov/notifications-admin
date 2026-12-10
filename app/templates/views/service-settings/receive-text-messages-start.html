@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "components/form.html" import form_wrapper %}
@@ -16,7 +16,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
-      {{ page_header('Before you start receiving text messages') }}
+      {{ govuk_page_header('Before you start receiving text messages') }}
       <p class="govuk-body">
         The messages you receive will only be available to download for {{ current_service.get_days_of_retention('sms') }} days.
       </p>

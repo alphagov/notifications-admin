@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
@@ -17,7 +17,7 @@
 {% block maincolumn_content %}
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-five-sixths">
-            {{ page_header(heading) }}
+            {{ govuk_page_header(heading) }}
 
             <p class="govuk-body">Recipients will see the ‘from’ name in their email inbox.</p>
 
@@ -50,7 +50,7 @@
                 }) }}
 
                 <div class="sender-email-preview-container" hidden>
-                    <h2 class="heading-medium">Preview</h2>
+                    <h2 class="govuk-heading-m">Preview</h2>
                     <p class="govuk-body">GOV.UK Notify automatically converts the ‘from’ name into an email address for your service.</p>
                     <div class="sender-email-preview" data-notify-module="update-status" data-target="use_custom_email_sender_name" data-updates-url="{{ url_for('main.service_email_sender_preview', service_id=current_service.id) }}" aria-live="polite">
                         {% with rich_preview=True %}

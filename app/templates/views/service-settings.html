@@ -1,5 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% block service_page_title %}
   Settings
 {% endblock %}
@@ -624,7 +625,7 @@
 
     {% endset %}
 
-    <h1 class="heading-medium">Settings</h1>
+    {{ govuk_page_header('Settings', size='m') }}
     <div class="bottom-gutter-3-2">
       <h2 class="govuk-heading-m govuk-visually-hidden">General</h2>
       {{ service_base_settings }}
