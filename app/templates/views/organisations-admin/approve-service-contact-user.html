@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 
 {% set title = "Contact the team member that made the request to go live" %}
@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block maincolumn_content %}
-  {{ page_header(title) }}
+  {{ govuk_page_header(title) }}
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-five-sixths">
