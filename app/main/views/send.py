@@ -265,6 +265,9 @@ def get_sender_context(sender_details, template_type):
 
 
 def get_sender_details(service_id, template_type):
+    if template_type == "mailbox":
+        # Mailbox messages don't have a sender to choose
+        return []
     api_call = {
         "email": service_api_client.get_reply_to_email_addresses,
         "letter": service_api_client.get_letter_contacts,

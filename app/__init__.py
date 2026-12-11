@@ -34,6 +34,7 @@ from notifications_utils.formatters import (
 )
 from notifications_utils.greenlet import RequestHandlingTimeout
 from notifications_utils.json import FlaskRelaxedContainerJSONProvider
+from notifications_utils.recipients import first_column_headings
 from notifications_utils.logging import flask as utils_logging
 from notifications_utils.safe_string import make_string_safe_for_email_local_part, make_string_safe_for_id
 from notifications_utils.sanitise_text import SanitiseASCII
@@ -163,6 +164,9 @@ from app.url_converters import (
     TicketTypeConverter,
 )
 from app.utils.user_id import get_user_id_from_flask_login_session
+
+# Workaround for mailbox templates
+first_column_headings.setdefault("mailbox", ["citizen identifier"])
 
 login_manager = LoginManager()
 csrf = CSRFProtect()

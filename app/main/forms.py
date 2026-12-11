@@ -2620,6 +2620,13 @@ class SMSPrefixForm(StripWhitespaceForm):
     enabled = OnOffField("Start text messages with service name")
 
 
+def _placeholder_is_only_used_conditionally(template, placeholder_name):
+    try:
+        return template.placeholder_is_only_used_conditionally(placeholder_name)
+    except KeyError:
+        return False
+
+
 def get_placeholder_form_instance(
     placeholder_name,
     dict_to_populate_from,
@@ -2643,7 +2650,7 @@ def get_placeholder_form_instance(
             block_ofcom_protected_blocks=block_ofcom_protected_blocks,
             param_extensions={"classes": "govuk-!-width-full govuk-input--extra-letter-spacing"},
         )
-    elif template.placeholder_is_only_used_conditionally(placeholder_name):
+    elif _placeholder_is_only_used_conditionally(template, placeholder_name):
         field = OnOffField(
             placeholder_name,
             choices=[("yes", "Yes"), ("no", "No")],
