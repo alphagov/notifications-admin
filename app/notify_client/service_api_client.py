@@ -135,6 +135,8 @@ class ServiceAPIClient(NotifyAdminAPIClient):
             "volume_letter",
             "volume_sms",
         }
+        if "permissions" in data:
+            data["permissions"].remove("mailbox")
         if disallowed_attributes := ", ".join(disallowed_attributes):
             raise TypeError(f"Not allowed to update service attributes: {disallowed_attributes}")
 
