@@ -51,7 +51,9 @@ class JSONModel(SerialisedModel, ABC):
         return self_attr < other_attr
 
     def __eq__(self, other):
-        return self.id == other.id
+        if isinstance(other, type(self)) or isinstance(self, type(other)):
+            return self.id == other.id
+        return False
 
     def __hash__(self):
         return hash(self.id)
