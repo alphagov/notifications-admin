@@ -2409,6 +2409,14 @@ def mock_get_service_join_request_user_already_joined(mocker):
 
 
 @pytest.mark.parametrize(
+    "user_default_organisation, expected_status",
+    (
+        (organisation_json(ORGANISATION_ID), 200),
+        (organisation_json(ORGANISATION_TWO_ID), 403),
+        (None, 403),
+    ),
+)
+@pytest.mark.parametrize(
     "mock_requester, mock_service_user, status",
     [
         (
@@ -2427,18 +2435,29 @@ def test_service_join_request_pending(
     service_one,
     status,
     mock_get_service_join_request_status_data,
+    user_default_organisation,
+    expected_status,
 ):
     service_one["organisation"] = ORGANISATION_ID
     mocker.patch(
         "app.organisations_client.get_organisation",
         return_value=organisation_json(id_=ORGANISATION_ID, can_ask_to_join_a_service=True),
     )
+    mocker.patch(
+        "app.organisations_client.get_organisation_by_domain",
+        return_value=user_default_organisation,
+    )
 
     page = client_request.get(
         "main.service_join_request_approve",
         service_id=SERVICE_ONE_ID,
         request_id=sample_uuid(),
+        _expected_status=expected_status,
     )
+
+    if expected_status > 299:
+        return
+
     assert f"{mock_requester['name']} wants to join your service" in page.text.strip()
     assert f"{mock_requester['name']} wants to join your service" in page.select_one("h1").text.strip()
     assert f"Do you want to let {mock_requester['name']} join ‘{service_one['name']}’?" in normalize_spaces(

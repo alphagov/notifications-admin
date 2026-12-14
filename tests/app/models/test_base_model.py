@@ -112,3 +112,46 @@ def test_attribute_inheritence():
     assert instance.foo == "1"
     assert instance.bar == "2"
     assert instance.baz == "3"
+
+
+def test_equality():
+    class User(JSONModel):
+        __sort_attribute__ = "foo"
+
+    class Service(JSONModel):
+        __sort_attribute__ = "foo"
+
+    class LiveService(Service):
+        pass
+
+    one = "00000000-0000-4000-8000-000000000001"
+    two = "00000000-0000-4000-8000-000000000002"
+
+    user_1 = User({"id": one})
+
+    assert user_1 is user_1
+    assert user_1 == user_1
+    assert user_1 != None  # noqa: E711
+    assert user_1 != False  # noqa: E712
+    assert user_1 != True  # noqa: E712
+
+    another_user_1 = User({"id": one})
+
+    assert user_1 is not another_user_1
+    assert user_1 == another_user_1
+    assert another_user_1 == user_1
+
+    user_2 = User({"id": two})
+
+    assert user_1 != user_2
+    assert user_2 != user_1
+
+    service_1 = Service({"id": one})
+
+    assert user_1 != service_1
+    assert service_1 != user_1
+
+    live_service_1 = LiveService({"id": one})
+
+    assert live_service_1 == service_1
+    assert service_1 == service_1
