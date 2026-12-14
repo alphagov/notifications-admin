@@ -222,6 +222,23 @@ def format_delta_days(date: str | datetime, numeric_prefix="") -> str:
     return numeric_prefix + naturaltime_without_indefinite_article(now - date)
 
 
+def format_delta_hours(date: str | datetime) -> str:
+    """
+    less than 1 hour ago
+    3 hours ago
+    yesterday
+    3 days ago
+    5 years ago
+    """
+    now = datetime.now(UTC)
+    date = utc_string_to_aware_gmt_datetime(date)
+    if (now - date) < timedelta(hours=1):
+        return "less than 1 hour ago"
+    if date.strftime("%Y-%m-%d") == (now - timedelta(days=1)).strftime("%Y-%m-%d"):
+        return "yesterday"
+    return naturaltime_without_indefinite_article(now - date)
+
+
 def format_delta_days_no_ago(date: str | datetime) -> str:
     """
     day

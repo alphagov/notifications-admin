@@ -8,6 +8,7 @@ from app.formatters import (
     format_delta_as_html_duration,
     format_delta_days,
     format_delta_days_no_ago,
+    format_delta_hours,
     insert_wbr,
     message_count_label,
     sentence_case,
@@ -64,3 +65,29 @@ def test_format_delta_units(date, expected_duration, expected_duration_without_t
     assert format_delta(date) == expected_duration
     assert format_delta_days(date) == expected_duration
     assert format_delta_days_no_ago(date) == expected_duration_without_tense
+
+
+@pytest.mark.parametrize(
+    "date, expected_duration",
+    (
+        (datetime(2020, 1, 21, tzinfo=UTC), "1 month ago"),
+        (datetime(2020, 1, 22, tzinfo=UTC), "4 weeks ago"),
+        (datetime(2020, 1, 26, tzinfo=UTC), "4 weeks ago"),
+        (datetime(2020, 1, 27, tzinfo=UTC), "3 weeks ago"),
+        (datetime(2020, 2, 2, tzinfo=UTC), "3 weeks ago"),
+        (datetime(2020, 2, 3, tzinfo=UTC), "2 weeks ago"),
+        (datetime(2020, 2, 6, tzinfo=UTC), "2 weeks ago"),
+        (datetime(2020, 2, 7, tzinfo=UTC), "13 days ago"),
+        (datetime(2020, 2, 20, 2, 0, tzinfo=UTC), "less than 1 hour ago"),
+        (datetime(2020, 2, 20, 1, 59, tzinfo=UTC), "less than 1 hour ago"),
+        (datetime(2020, 2, 20, 1, 0, tzinfo=UTC), "1 hour ago"),
+        (datetime(2020, 2, 20, 0, 59, tzinfo=UTC), "1 hour ago"),
+        (datetime(2020, 2, 20, 0, 31, tzinfo=UTC), "1 hour ago"),
+        (datetime(2020, 2, 20, 0, 20, tzinfo=UTC), "2 hours ago"),
+        (datetime(2020, 2, 20, 0, 0, tzinfo=UTC), "2 hours ago"),
+        (datetime(2020, 2, 19, 23, 59, tzinfo=UTC), "yesterday"),
+    ),
+)
+@freeze_time("2020-02-20 02:00")
+def test_format_delta_hours(date, expected_duration):
+    assert format_delta_hours(date) == expected_duration
