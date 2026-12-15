@@ -359,7 +359,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
             "some key name "
             "Revoke some key name "
             "API key Live – sends to anyone "
-            "Created by Test User today "
+            "Created by Test User 2 hours ago "
             "Never used"
         ),
         (
@@ -367,7 +367,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
             "Revoke third key "
             "API key Team and guest list – limits who you can send to "
             "Created by an archived user 3 years ago "
-            "Last used today"
+            "Last used 1 hour ago"
         ),
     ]
     # fmt: on
@@ -397,7 +397,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
         (
             # Created
             (
-                "today",
+                "2 hours ago",
                 "2026-10-21 10:00:00+00:00",
                 "2026-10-21 10:00:00+00:00",
             ),
@@ -412,7 +412,7 @@ def test_api_keys_page_shows_api_keys_with_creation_and_usage_info(
             ),
             # Last used
             (
-                "today",
+                "1 hour ago",
                 "2026-10-21",
                 "2026-10-21",
             ),
