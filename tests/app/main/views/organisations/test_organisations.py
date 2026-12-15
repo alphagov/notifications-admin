@@ -93,7 +93,7 @@ def test_organisation_page_shows_all_organisations(client_request, platform_admi
         ("Test 3", "0 live services", url_for("main.organisation_dashboard", org_id=str(UUID(version=4, int=3)))),
     ]
 
-    archived = page.select_one(".browse-list-item__status.heading-medium")
+    archived = page.select_one(".browse-list-item__status")
     assert normalize_spaces(archived.text) == "– archived"
     assert normalize_spaces(archived.parent.text) == "Test 2 – archived 2 live services"
 
