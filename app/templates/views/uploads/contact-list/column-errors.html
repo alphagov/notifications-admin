@@ -15,35 +15,33 @@
 
 {% block maincolumn_content %}
 
-  <div class="bottom-gutter-1-2">
-    {% call banner_wrapper(type='dangerous') %}
+  {% call banner_wrapper(type='dangerous') %}
 
-      {% if recipients.too_many_rows %}
+    {% if recipients.too_many_rows %}
 
-        <h1 class='banner-title'>
-          Your file has too many rows
-        </h1>
-        <p class="govuk-body">
-          Notify can store files up to
-          {{ recipients.max_rows|format_thousands }} rows in size. Your
-          file has {{ recipients|length|format_thousands }} rows.
-        </p>
+      <h1 class='banner-title'>
+        Your file has too many rows
+      </h1>
+      <p class="govuk-body">
+        Notify can store files up to
+        {{ recipients.max_rows|format_thousands }} rows in size. Your
+        file has {{ recipients|length|format_thousands }} rows.
+      </p>
 
-      {% elif not recipients.allowed_to_send_to %}
+    {% elif not recipients.allowed_to_send_to %}
 
-        <h1 class='banner-title'>
-          You cannot save
-          {{ 'this' if recipients|length == 1 else 'these' }}
-          {{ recipients|length|recipient_count_label(recipients.template_type) }}
-        </h1>
-        <p class="govuk-body">
-          In <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_trial_mode') }}">trial mode</a> you can only
-          send to yourself and members of your team
-        </p>
+      <h1 class='banner-title'>
+        You cannot save
+        {{ 'this' if recipients|length == 1 else 'these' }}
+        {{ recipients|length|recipient_count_label(recipients.template_type) }}
+      </h1>
+      <p class="govuk-body">
+        In <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.guidance_trial_mode') }}">trial mode</a> you can only
+        send to yourself and members of your team
+      </p>
 
-      {% endif %}
-    {% endcall %}
-  </div>
+    {% endif %}
+  {% endcall %}
 
   <div class="js-stick-at-top-when-scrolling">
     <div class="govuk-form-group">

@@ -15,44 +15,41 @@
 
 {% block maincolumn_content %}
 
-  <div class="bottom-gutter-1-2">
-    {% call banner_wrapper(type='dangerous') %}
+  {% call banner_wrapper(type='dangerous') %}
 
-      {% if not recipients|length %}
+    {% if not recipients|length %}
 
-        <h1 class='banner-title'>
-          Your file is missing some rows
-        </h1>
-        <p class="govuk-body">
-          It needs at least one row of data
-          {%- if template_type %}.{% else %}, in a column called ‘email address’ or ‘phone number’.{% endif %}
-        </p>
+      <h1 class='banner-title'>
+        Your file is missing some rows
+      </h1>
+      <p class="govuk-body">
+        It needs at least one row of data
+        {%- if template_type %}.{% else %}, in a column called ‘email address’ or ‘phone number’.{% endif %}
+      </p>
 
-      {% elif recipients.column_headers|length == 1 %}
+    {% elif recipients.column_headers|length == 1 %}
 
-        <h1 class='banner-title'>
-          Your file needs a column called ‘email address’ or ‘phone number’.
-        </h1>
-        <p class="govuk-body">
-          Right now it has 1 column called ‘{{ recipients._raw_column_headers[0] }}’.
-        </p>
+      <h1 class='banner-title'>
+        Your file needs a column called ‘email address’ or ‘phone number’.
+      </h1>
+      <p class="govuk-body">
+        Right now it has 1 column called ‘{{ recipients._raw_column_headers[0] }}’.
+      </p>
 
-      {% else %}
+    {% else %}
 
-        <h1 class='banner-title'>
-          Your file has too many columns
-        </h1>
-        <p class="govuk-body">
-          It needs to have 1 column, called ‘email address’ or ‘phone number’.
-        </p>
-        <p class="govuk-body">
-          Right now it has {{ recipients._raw_column_headers|length }} columns called {{ recipients._raw_column_headers | formatted_list(max_items_shown=512, word_for_items_not_shown="more")  }}.
-        </p>
+      <h1 class='banner-title'>
+        Your file has too many columns
+      </h1>
+      <p class="govuk-body">
+        It needs to have 1 column, called ‘email address’ or ‘phone number’.
+      </p>
+      <p class="govuk-body">
+        Right now it has {{ recipients._raw_column_headers|length }} columns called {{ recipients._raw_column_headers | formatted_list(max_items_shown=512, word_for_items_not_shown="more")  }}.
+      </p>
 
-      {% endif %}
-    {% endcall %}
-  </div>
-
+    {% endif %}
+  {% endcall %}
 
   <div class="js-stick-at-top-when-scrolling">
     <div class="govuk-form-group">
