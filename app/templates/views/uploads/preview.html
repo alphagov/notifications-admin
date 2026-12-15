@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/banner.html" import banner_wrapper %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/page-footer.html" import page_footer %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "components/file-upload.html" import file_upload %}
@@ -42,7 +42,7 @@
       {% endwith %}
     {% endcall %}
   {% else %}
-      {{ page_header(
+      {{ govuk_page_header(
         original_filename
       ) }}
   {% endif %}

@@ -1,7 +1,7 @@
 {% extends "withnav_template.html" %}
 {% from "components/big-number.html" import big_number -%}
 {% from "components/list.html" import list_of_placeholders %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
 
@@ -15,7 +15,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header('Choose an emergency contact list') }}
+  {{ govuk_page_header('Choose an emergency contact list') }}
 
   {% if template.placeholders %}
     <div class="govuk-grid-row">

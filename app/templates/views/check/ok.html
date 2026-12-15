@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/banner.html" import banner_wrapper %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "/components/list.html" import render_list_or_string %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% from "govuk_frontend_jinja/components/skip-link/macro.html" import govukSkipLink %}
@@ -20,7 +20,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header('Preview of {}'.format(template.name)) }}
+  {{ govuk_page_header('Preview of {}'.format(template.name)) }}
 
   {% if template.too_many_pages %}
     {% call banner_wrapper(type='dangerous') %}
@@ -68,7 +68,7 @@
   </div>
   
   {% if not request.args.from_test %}
-    <h2 class="heading-medium" id="{{ file_contents_header_id }}">{{ original_file_name }}</h2>
+    <h2 class="govuk-heading-m" id="{{ file_contents_header_id }}">{{ original_file_name }}</h2>
 
     {% set table_headers = [
       {
