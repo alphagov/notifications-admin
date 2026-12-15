@@ -17,8 +17,14 @@ def join_service_choose_service():
     if not current_user.default_organisation.can_ask_to_join_a_service:
         abort(403)
 
+    services = current_user.default_organisation.live_services
+
+    if not current_user.platform_admin:
+        services = [service for service in services if service.count_as_live]
+
     return render_template(
         "views/join-a-service/choose-a-service.html",
+        services=services,
         _search_form=SearchByNameForm(),
     )
 
@@ -40,7 +46,6 @@ def join_service_ask(service_to_join_id):
 
     if current_user.belongs_to_service(service_to_join_id):
         return redirect(url_for("main.service_dashboard", service_id=service.id))
-
     form = JoinServiceForm(
         users=service.active_users_with_permission("manage_service"),
     )
