@@ -102,29 +102,63 @@ def test_show_agreement_page(
 
 
 @pytest.mark.parametrize(
-    "org_type, expected_endpoint",
+    "org_type, expected_status, expected_endpoint",
     (
-        ("nhs_gp", "main.add_organisation_from_gp_service"),
-        ("nhs_local", "main.add_organisation_from_nhs_local_service"),
+        ("nhs_gp", 302, partial(url_for, "main.add_organisation_from_gp_service", service_id=SERVICE_ONE_ID)),
+        ("nhs_local", 302, partial(url_for, "main.add_organisation_from_nhs_local_service", service_id=SERVICE_ONE_ID)),
+        ("central", 200, lambda: None),
+        ("local", 200, lambda: None),
+        ("nhs_central", 200, lambda: None),
+        ("nhs_notify", 200, lambda: None),
+        ("emergency_service", 200, lambda: None),
+        ("school_or_college", 200, lambda: None),
+        ("other", 200, lambda: None),
     ),
 )
 def test_unknown_gps_and_trusts_are_redirected(
     client_request,
     service_one,
     org_type,
+    expected_status,
     expected_endpoint,
 ):
     service_one["organisation_id"] = None
     service_one["organisation_type"] = org_type
-    client_request.get(
+    page = client_request.get(
         "main.service_agreement",
         service_id=SERVICE_ONE_ID,
-        _expected_status=302,
-        _expected_redirect=url_for(
-            expected_endpoint,
-            service_id=SERVICE_ONE_ID,
-        ),
+        _expected_status=expected_status,
+        _expected_redirect=expected_endpoint(),
     )
+    if expected_status < 300:
+        assert "tell us whether or not you work for a crown organisation" in normalize_spaces(page.select_one("main"))
+
+
+@pytest.mark.parametrize(
+    "org_type",
+    (
+        "nhs_gp",
+        "nhs_local",
+        "central",
+        "local",
+        "nhs_central",
+        "nhs_notify",
+        "emergency_service",
+        "school_or_college",
+        "other",
+    ),
+)
+def test_unknown_crown_status_gets_shown_ask_us(
+    client_request,
+    service_one,
+    org_type,
+):
+    service_one["organisation_id"] = organisation_json(organisation_type=org_type, crown=None)
+    page = client_request.get(
+        "main.service_agreement",
+        service_id=SERVICE_ONE_ID,
+    )
+    assert "tell us whether or not you work for a crown organisation" in normalize_spaces(page.select_one("main"))
 
 
 @pytest.mark.parametrize(

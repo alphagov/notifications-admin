@@ -20,6 +20,7 @@ def service_agreement(service_id):
             return redirect(url_for("main.add_organisation_from_gp_service", service_id=current_service.id))
         if current_service.organisation_type == Organisation.TYPE_NHS_LOCAL:
             return redirect(url_for("main.add_organisation_from_nhs_local_service", service_id=current_service.id))
+        return render_template("views/agreement/service-agreement-choose.html")
     if current_service.organisation.crown is None:
         return render_template("views/agreement/service-agreement-choose.html")
     if current_service.organisation.agreement_signed:
