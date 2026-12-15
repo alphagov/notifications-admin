@@ -251,7 +251,7 @@ def service_switch_live(service_id):
 @user_is_platform_admin
 def service_switch_count_as_live(service_id):
     form = YesNoSettingForm(
-        name="Count in list of live services",
+        name="Count as a live service",
         enabled=current_service.count_as_live,
     )
 
@@ -260,8 +260,7 @@ def service_switch_count_as_live(service_id):
         return redirect(url_for(".service_settings", service_id=service_id))
 
     return render_template(
-        "views/service-settings/set-service-setting.html",
-        title="Count in list of live services",
+        "views/service-settings/count-as-live.html",
         form=form,
     )
 
