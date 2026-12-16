@@ -878,9 +878,9 @@ def test_letter_page_has_rename_link(
         template_id=fake_uuid,
         _test_page_title=False,
     )
-    first_row = page.select_one("main > .govuk-grid-row")
-    folder_nav = first_row.select_one(".govuk-grid-column-five-sixths")
-    link = first_row.select_one(".govuk-grid-column-one-sixth a.govuk-link.folder-heading-manage-link")
+    first_row = page.select_one("main > .folder-heading--with-aside")
+    folder_nav = first_row.select_one(".folder-heading-container")
+    link = first_row.select_one("a.govuk-link.folder-heading-manage-link")
 
     assert normalize_spaces(folder_nav.text) == "Templates sample template"
 
