@@ -287,6 +287,11 @@ def letter_branding_preview_image(filename=None):
     if branding_style:
         if filename:
             abort(400, "Cannot provide both branding_style and filename")
+        try:
+            uuid.UUID(branding_style)
+        except (ValueError, AttributeError):
+            abort(404)
+
         filename = letter_branding_client.get_letter_branding(branding_style)["filename"]
 
     template = {

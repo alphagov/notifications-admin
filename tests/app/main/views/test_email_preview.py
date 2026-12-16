@@ -33,10 +33,10 @@ def test_displays_govuk_branding(client_request, params):
     assert page.select_one("a")["href"] == "https://www.gov.uk"
 
 
-def test_displays_both_branding(client_request, mock_get_email_branding_with_both_brand_type):
-    page = client_request.get("main.email_template", branding_style="1", _test_page_title=False)
+def test_displays_both_branding(client_request, mock_get_email_branding_with_both_brand_type, fake_uuid):
+    page = client_request.get("main.email_template", branding_style=fake_uuid, _test_page_title=False)
 
-    mock_get_email_branding_with_both_brand_type.assert_called_once_with("1")
+    mock_get_email_branding_with_both_brand_type.assert_called_once_with(fake_uuid)
 
     assert page.select_one("a")["href"] == "https://www.gov.uk"
     assert page.select("img")[0]["src"] == (
@@ -65,10 +65,21 @@ def test_displays_org_branding(client_request, mock_get_email_branding):
     )  # brand text is set
 
 
-def test_displays_org_branding_with_banner(client_request, mock_get_email_branding_with_org_banner_brand_type):
-    page = client_request.get("main.email_template", branding_style="1", _test_page_title=False)
+@pytest.mark.parametrize("branding_style", ["random string", "/path", 1234])
+def test_displays_404_page_if_branding_style_is_not_a_uuid(client_request, branding_style):
+    client_request.get(
+        "main.email_template",
+        branding_style=branding_style,
+        _expected_status=404,
+    )
 
-    mock_get_email_branding_with_org_banner_brand_type.assert_called_once_with("1")
+
+def test_displays_org_branding_with_banner(
+    client_request, mock_get_email_branding_with_org_banner_brand_type, fake_uuid
+):
+    page = client_request.get("main.email_template", branding_style=fake_uuid, _test_page_title=False)
+
+    mock_get_email_branding_with_org_banner_brand_type.assert_called_once_with(fake_uuid)
 
     assert not any(a["href"] == "https://www.gov.uk" for a in page.select("a"))
     assert page.select_one("img")["src"] == "https://static-logos.test.com/example.png"
@@ -79,12 +90,12 @@ def test_displays_org_branding_with_banner(client_request, mock_get_email_brandi
 
 
 def test_displays_org_branding_with_banner_without_brand_text(
-    client_request, mock_get_email_branding_without_brand_text
+    client_request, mock_get_email_branding_without_brand_text, fake_uuid
 ):
     # mock_get_email_branding_without_brand_text has 'brand_type' of 'org_banner'
-    page = client_request.get("main.email_template", branding_style="1", _test_page_title=False)
+    page = client_request.get("main.email_template", branding_style=fake_uuid, _test_page_title=False)
 
-    mock_get_email_branding_without_brand_text.assert_called_once_with("1")
+    mock_get_email_branding_without_brand_text.assert_called_once_with(fake_uuid)
 
     assert not any(a["href"] == "https://www.gov.uk" for a in page.select("a"))
     assert page.select_one("img")["src"] == "https://static-logos.test.com/example.png"
