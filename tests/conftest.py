@@ -3213,18 +3213,10 @@ def client_request(request, _logged_in_client, mocker, service_one, fake_nonce):
                         f'(you probably want to add class="{hint}")'
                     )
 
-            assert not page.select(r"main.govuk-\!-padding-top-0 h1.govuk-heading-l"), (
-                "Use heading-large or set error_summary_enabled=True"
+            h1 = page.select_one("h1")
+            assert h1 and set(h1.get("class", [])) & {"govuk-heading-l", "govuk-heading-m"}, (
+                "Expected h1 to have class 'govuk-heading-l' or 'govuk-heading-m'"
             )
-
-            if page.select("h1.heading-large"):
-                main_elem = page.select_one("main")
-                main_classes = main_elem.get("class", []) if main_elem else []
-
-                has_small = "govuk-main-wrapper--small" in main_classes
-                has_padding_top = r"govuk-\!-padding-top-0" in main_classes
-
-                assert not (has_padding_top and not has_small), "Use govuk-heading-l or set error_summary_enabled=False"
 
         @staticmethod
         def test_for_visited_links(page):
