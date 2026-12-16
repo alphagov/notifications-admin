@@ -9,11 +9,6 @@
 // Dependencies from GOV.UK Frontend, packaged to be specific to this application
 @use 'govuk-frontend/all';
 
-// Dependencies from GOV.UK Elements, moved here until all components are migrated
-// to GOVUK Frontend, and so no longer need these styles
-// https://github.com/alphagov/govuk_elements
-@use 'govuk-elements/elements-typography';
-
 // Specific to this application
 @use 'local/typography';
 @use 'grids';
