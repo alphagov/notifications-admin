@@ -2323,6 +2323,16 @@ def test_letter_template_preview_handles_no_branding_style_or_filename_correctly
     mocked_preview.assert_called_once_with(ANY, branding_filename=None, filetype="png", service=ANY)
 
 
+@pytest.mark.parametrize("branding_style", ["a string", "/path", 1234])
+def test_letter_template_preview_shows_404_if_branding_style_exists_but_is_not_a_uuid(
+    client_request,
+    branding_style,
+):
+    client_request.get_response(
+        "no_cookie.letter_branding_preview_image", branding_style=branding_style, _expected_status=404
+    )
+
+
 @pytest.mark.parametrize("filename", [None, FieldWithNoneOption.NONE_OPTION_VALUE])
 def test_letter_template_preview_links_to_the_correct_image_when_passed_existing_branding(
     client_request,
@@ -2331,13 +2341,16 @@ def test_letter_template_preview_links_to_the_correct_image_when_passed_existing
     mocker,
 ):
     mocked_preview = mocker.patch("app.template_preview_client.get_preview_for_templated_letter")
+
+    branding_style = str(uuid.uuid4())
+
     client_request.get_response(
         "no_cookie.letter_branding_preview_image",
-        branding_style="12341234-1234-1234-1234-123412341234",
+        branding_style=branding_style,
         filename=filename,
     )
 
-    mock_get_letter_branding_by_id.assert_called_once_with("12341234-1234-1234-1234-123412341234")
+    mock_get_letter_branding_by_id.assert_called_once_with(branding_style)
     mocked_preview.assert_called_once_with(ANY, branding_filename="hm-government", filetype="png", service=ANY)
 
 

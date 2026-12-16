@@ -164,6 +164,12 @@ class LetterBranding(Branding):
     def from_id(cls, id):
         if id is None:
             return cls.with_default_values()
+
+        try:
+            UUID(id)
+        except (ValueError, AttributeError):
+            abort(404)
+
         return cls(letter_branding_client.get_letter_branding(id))
 
     @property
