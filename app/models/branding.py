@@ -2,8 +2,9 @@ from datetime import datetime
 from inspect import get_annotations
 from pathlib import Path
 from typing import Any, TypedDict
+from uuid import UUID
 
-from flask import current_app
+from flask import abort, current_app
 from notifications_utils.safe_string import make_string_safe
 
 from app import asset_fingerprinter, current_user
@@ -58,6 +59,12 @@ class EmailBranding(Branding):
     def from_id(cls, id):
         if id is None:
             return cls.with_default_values(name="GOV.UK", brand_type="govuk")
+
+        try:
+            UUID(id)
+        except (ValueError, AttributeError):
+            abort(404)
+
         return cls(email_branding_client.get_email_branding(id)["email_branding"])
 
     @classmethod

@@ -3535,7 +3535,7 @@ def test_get_service_set_email_branding_add_to_branding_pool_step(
 ):
     service_one["organisation"] = organisation_one
     client_request.login(platform_admin_user)
-    email_branding_id = "234"
+    email_branding_id = str(uuid4())
     email_branding_name = "branding1"
     mocker.patch(
         "app.email_branding_client.get_email_branding", return_value={"email_branding": {"name": email_branding_name}}
@@ -3591,7 +3591,7 @@ def test_service_set_email_branding_add_to_branding_pool_step_choices_yes_or_no(
 ):
     client_request.login(platform_admin_user)
     service_one["organisation"] = organisation_one
-    email_branding_id = "234"
+    email_branding_id = str(uuid4())
     email_branding_name = "branding_1"
 
     mocker.patch(
