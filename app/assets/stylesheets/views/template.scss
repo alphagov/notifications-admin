@@ -79,6 +79,9 @@
   @extend %edit-template-link;
   @include govuk-media-query($until: tablet) {
     z-index: 2;
+     &.hide-on-mobile {
+      display: none;
+    }
   }
   @include govuk-media-query($from: tablet) {
     @include scalable-top(393);
@@ -87,6 +90,9 @@
     &:active {
       @include scalable-top(393);
       margin-top: -2px;
+    }
+    &.hide-on-tablet-and-up {
+      display: none;
     }
   }
 }
