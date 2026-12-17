@@ -34,11 +34,12 @@ def sign_in():
         user = User.from_email_address_and_password_or_none(form.email_address.data, form.password.data)
 
         if user:
+            if user.state == "pending":
+                session["registration_email"] = {"email": user.email_address, "id": user.id}
+                return redirect(url_for("main.resend_email_verification", next=redirect_url))
+
             # add user to session to mark us as in the process of signing the user in
             session["user_details"] = {"email": user.email_address, "id": user.id}
-
-            if user.state == "pending":
-                return redirect(url_for("main.resend_email_verification", next=redirect_url))
 
             if user.is_active:
                 if session.get("invited_user_id"):
