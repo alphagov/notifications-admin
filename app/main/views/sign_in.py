@@ -35,7 +35,6 @@ def sign_in():
 
         if user:
             if user.state == "pending":
-                session["user_details"] = {"email": user.email_address, "id": user.id}
                 session["registration_email"] = {"email": user.email_address, "id": user.id}
                 return redirect(url_for("main.resend_email_verification", next=redirect_url))
 

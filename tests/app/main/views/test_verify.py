@@ -1,5 +1,6 @@
 import json
 import uuid
+from functools import partial
 from unittest.mock import Mock
 
 import pytest
@@ -92,6 +93,42 @@ def test_should_still_work_if_users_email_doesnt_match_known_org(
     )
 
 
+@pytest.mark.parametrize(
+    "session_keys_to_populate, expected_status, expected_redirect, expected_update_user_called",
+    (
+        (
+            [
+                "user_details",
+                "registration_email",  # will be ignored
+            ],
+            302,
+            partial(url_for, "main.add_service"),
+            True,
+        ),
+        (
+            [
+                "user_details",
+            ],
+            302,
+            partial(url_for, "main.add_service"),
+            True,
+        ),
+        (
+            [
+                "registration_email",
+            ],
+            403,
+            lambda: None,
+            False,
+        ),
+        (
+            [],
+            302,
+            partial(url_for, "main.sign_in"),
+            False,
+        ),
+    ),
+)
 def test_should_activate_user_after_verify(
     client_request,
     mocker,
@@ -99,13 +136,23 @@ def test_should_activate_user_after_verify(
     mock_send_verify_code,
     mock_activate_user,
     mock_get_organisation_by_domain,
+    session_keys_to_populate,
+    expected_status,
+    expected_redirect,
+    expected_update_user_called,
 ):
     client_request.logout()
     mocker.patch("app.user_api_client.get_user", return_value=api_user_pending)
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_pending["email_address"], "id": api_user_pending["id"]}
-    client_request.post("main.verify", _data={"sms_code": "12345"})
-    assert mock_activate_user.called
+        for key in session_keys_to_populate:
+            session[key] = {"email_address": api_user_pending["email_address"], "id": api_user_pending["id"]}
+    client_request.post(
+        "main.verify",
+        _data={"sms_code": "12345"},
+        _expected_status=expected_status,
+        _expected_redirect=expected_redirect(),
+    )
+    assert mock_activate_user.called is expected_update_user_called
 
 
 def test_verify_clears_old_session_data_on_login(
@@ -165,6 +212,10 @@ def test_verify_email_redirects_to_verify_if_token_valid(
     token_data = {"user_id": api_user_pending["id"], "secret_code": "UNUSED"}
     mocker.patch("app.main.views.verify.check_token", return_value=json.dumps(token_data))
 
+    with client_request.session_transaction() as session:
+        # This should be ignored
+        session["registration_email"] = "foo"
+
     client_request.get(
         "main.verify_email",
         token="notreal",
@@ -175,6 +226,7 @@ def test_verify_email_redirects_to_verify_if_token_valid(
     mock_send_verify_code.assert_called_once_with(api_user_pending["id"], "sms", api_user_pending["mobile_number"])
 
     with client_request.session_transaction() as session:
+        assert "registration_email" not in "session"
         assert session["user_details"] == {"email": api_user_pending["email_address"], "id": api_user_pending["id"]}
 
 
