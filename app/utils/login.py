@@ -9,7 +9,7 @@ from app.models.user import User
 def redirect_to_sign_in(f):
     @wraps(f)
     def wrapped(*args, **kwargs):
-        if "user_details" not in session:
+        if "user_details" not in session and "registration_email" not in session:
             return redirect(url_for("main.sign_in"))
         else:
             return f(*args, **kwargs)

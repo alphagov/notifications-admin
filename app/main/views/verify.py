@@ -14,7 +14,7 @@ from app.utils.login import redirect_to_sign_in
 @main.route("/verify", methods=["GET", "POST"])
 @redirect_to_sign_in
 def verify():
-    user_id = session["user_details"]["id"]
+    user_id = session["user_details"]["id"] if session.get("user_details") else session["registration_email"]["id"]
 
     def _check_code(code):
         return user_api_client.check_verify_code(user_id, code, "sms")
