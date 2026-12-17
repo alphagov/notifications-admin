@@ -11,15 +11,15 @@ from tests.conftest import SERVICE_ONE_ID
             "user_details",
             "registration_email",
         ],
-        [
-            "user_details",
-        ],
         pytest.param(
             [
-                "registration_email",
+                "user_details",
             ],
-            marks=pytest.mark.xfail(raises=AssertionError),
+            marks=pytest.mark.xfail(raises=AssertionError, reason="session key deprecated"),
         ),
+        [
+            "registration_email",
+        ],
         pytest.param(
             [],
             marks=pytest.mark.xfail(raises=AssertionError),

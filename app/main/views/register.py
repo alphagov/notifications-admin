@@ -113,6 +113,6 @@ def _do_registration(form, send_sms=True, send_email=True, organisation_id=None)
 
 @main.route("/registration-continue")
 def registration_continue():
-    if not session.get("user_details"):
+    if not session.get("user_details") and not session.get("registration_email"):
         return redirect(url_for(".show_accounts_or_dashboard"))
     return render_template("views/registration-continue.html")
