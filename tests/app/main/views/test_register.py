@@ -536,9 +536,16 @@ def test_register_from_invite_form_doesnt_show_mobile_number_field_if_email_auth
     assert page.select_one("input[name=mobile_number]") is None
 
 
-def test_registration_continue_page(client_request, fake_uuid):
+@pytest.mark.parametrize(
+    "session_key",
+    (
+        "registration_email",
+        pytest.param("user_details", marks=pytest.mark.xfail(raises=AssertionError)),
+    ),
+)
+def test_registration_continue_page(client_request, fake_uuid, session_key):
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email": "user@gov.uk", "id": fake_uuid}
+        session[session_key] = {"email": "user@gov.uk", "id": fake_uuid}
 
     page = client_request.get("main.registration_continue")
 
