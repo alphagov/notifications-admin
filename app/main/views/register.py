@@ -44,7 +44,8 @@ def register_from_invite():
         else:
             # we've already proven this user has email because they clicked the invite link,
             # so just activate them straight away
-            return activate_user(session["user_details"]["id"])
+            user = User.from_email_address(session["registration_email"]["email"])
+            return activate_user(user.id)
 
     return render_template(
         "views/register-from-invite.html",
@@ -105,13 +106,13 @@ def _do_registration(form, send_sms=True, send_email=True, organisation_id=None)
         if send_sms:
             user.send_verify_code()
         session["expiry_date"] = str(datetime.now(UTC) + timedelta(hours=1))
-        session["user_details"] = {"email": user.email_address, "id": user.id}
+        session["registration_email"] = {"email": user.email_address, "id": user.id}
     if organisation_id:
         session["organisation_id"] = organisation_id
 
 
 @main.route("/registration-continue")
 def registration_continue():
-    if not session.get("user_details"):
+    if not (session.get("user_details", False) or session.get("registration_email", False)):
         return redirect(url_for(".show_accounts_or_dashboard"))
     return render_template("views/registration-continue.html")

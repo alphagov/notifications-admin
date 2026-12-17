@@ -1,10 +1,11 @@
 from unittest.mock import ANY
+from uuid import uuid4
 
 import pytest
 from flask import url_for
 
 from app.models.user import User
-from tests.conftest import normalize_spaces
+from tests.conftest import create_user, normalize_spaces
 
 
 def test_render_register_returns_template_with_form(
@@ -66,6 +67,8 @@ def test_register_creates_new_user_and_redirects_to_continue_page(
     phone_number_to_register_with,
     password,
     name,
+    api_user_active,
+    mocker,
 ):
     client_request.logout()
     user_data = {
@@ -75,6 +78,20 @@ def test_register_creates_new_user_and_redirects_to_continue_page(
         "password": password,
         "auth_type": "sms_auth",
     }
+
+    user_id = str(uuid4())
+    inactive_user = User(create_user(id = user_id, state="pending"))
+    active_user = User(create_user(id = user_id, state="active"))
+
+    mocker.patch(
+            "app.models.user.User.from_email_address_or_none",
+            side_effect=[None],
+        )
+
+    mocker.patch(
+        "app.models.user.User.from_email_address",
+        side_effect=[active_user],
+    )
 
     page = client_request.post(
         "main.register",
