@@ -26,6 +26,7 @@ def accept_invite(token):
 
         abort(403)
 
+    # breakpoint()
     if invited_user.status == "cancelled":
         service = Service.from_id(invited_user.service)
         return render_template(

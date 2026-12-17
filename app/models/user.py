@@ -587,6 +587,7 @@ class InvitedUser(BaseUser):
 
     @classmethod
     def from_token(cls, token):
+        breakpoint()
         try:
             return cls(invite_api_client.check_token(token))
         except HTTPError as exception:
