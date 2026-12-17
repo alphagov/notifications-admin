@@ -1,4 +1,4 @@
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/pill.html" import pill %}
 {% from "components/spark-bar.html" import spark_bar %}
 {% from "govuk_frontend_jinja/components/summary-list/macro.html" import govukSummaryList %}
@@ -11,7 +11,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header("Templates used") }}
+  {{ govuk_page_header("Templates used") }}
 
   <div class="bottom-gutter-3-2">
     {{ pill(

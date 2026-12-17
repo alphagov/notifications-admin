@@ -1,4 +1,4 @@
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/big-number.html" import big_number %}
 {% from "components/pill.html" import pill %}
 {% from "govuk_frontend_jinja/components/table/macro.html" import govukTable %}
@@ -12,7 +12,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header('Messages sent') }}
+  {{ govuk_page_header('Messages sent') }}
   <div class="bottom-gutter">
     {{ pill(
       items=years,
