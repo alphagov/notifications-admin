@@ -28,7 +28,6 @@ def register():
 
 @main.route("/register-from-invite", methods=["GET", "POST"])
 def register_from_invite():
-    breakpoint()
     invited_user = InvitedUser.from_session()
     if not invited_user:
         abort(404)
@@ -45,8 +44,7 @@ def register_from_invite():
         else:
             # we've already proven this user has email because they clicked the invite link,
             # so just activate them straight away
-            user = User.from_email_address(session["registration_email"]["email"])
-            return activate_user(user.id)
+            return activate_user(session["registration_email"]["id"])
 
     return render_template(
         "views/register-from-invite.html",
