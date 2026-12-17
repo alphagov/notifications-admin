@@ -135,8 +135,8 @@ class ServiceAPIClient(NotifyAdminAPIClient):
             "volume_letter",
             "volume_sms",
         }
-        if disallowed_attributes := ", ".join(disallowed_attributes):
-            raise TypeError(f"Not allowed to update service attributes: {disallowed_attributes}")
+        if disallowed_attributes:
+            raise TypeError(f"Not allowed to update service attributes: {', '.join(disallowed_attributes)}")
 
         endpoint = f"/service/{service_id}"
         return self.post(endpoint, data)
