@@ -279,7 +279,7 @@ def init_app(application):
             "font_paths": font_paths,
         }
 
-    application.url_map.converters["uuid"].to_python = lambda self, value: value.lower()
+    # application.url_map.converters["uuid"].to_python = lambda self, value: value.lower()
     application.url_map.converters["agreement_type"] = AgreementTypeConverter
     application.url_map.converters["template_type"] = TemplateTypeConverter
     application.url_map.converters["daily_limit_type"] = DailyLimitTypeConverter

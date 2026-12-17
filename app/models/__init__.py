@@ -16,12 +16,13 @@ _NON_COERCIBLE_TYPES = {
 class UUIDStr(str):
     def __new__(self, value):
         if isinstance(value, UUID):
+            return value
             raise TypeError(f"{value} of {self} is a UUID object but should be serialised to str")
         try:
-            UUID(value)
+            return UUID(value)
         except (ValueError, AttributeError) as e:
             raise ValueError(f"{value} is not a valid UUID") from e
-        return str(value)
+        # return str(value)
 
 
 @total_ordering
