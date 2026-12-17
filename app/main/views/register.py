@@ -28,6 +28,7 @@ def register():
 
 @main.route("/register-from-invite", methods=["GET", "POST"])
 def register_from_invite():
+    breakpoint()
     invited_user = InvitedUser.from_session()
     if not invited_user:
         abort(404)

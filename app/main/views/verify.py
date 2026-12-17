@@ -66,6 +66,7 @@ def verify_email(token):
 
 
 def activate_user(user_id):
+    breakpoint()
     user = User.from_id(user_id)
     # the user will have a new current_session_id set by the API - store it in the cookie for future requests
     session["current_session_id"] = user.current_session_id
