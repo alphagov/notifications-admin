@@ -13,27 +13,23 @@
 
 {% block maincolumn_content %}
 
-  <div class="dashboard">
-
-    <div class="bottom-gutter js-stick-at-top-when-scrolling">
-      <h1 class="heading-large govuk-!-margin-top-0">
-        <span class="govuk-visually-hidden">Text message conversation with</span>
-        {{ user_number }}
-      </h1>
-    </div>
-
-    {{ ajax_block(
-      partials,
-      updates_url,
-      'messages',
-    ) }}
-
-    {% if current_user.has_permissions('send_messages') %}
-      <p class="sms-message-reply-link">
-        <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.conversation_reply', service_id=current_service.id, notification_id=notification_id) }}">Send a text message to this phone number</a>
-      </p>
-    {% endif %}
-
+  <div class="bottom-gutter js-stick-at-top-when-scrolling">
+    <h1 class="govuk-heading-l">
+      <span class="govuk-visually-hidden">Text message conversation with</span>
+      {{ user_number }}
+    </h1>
   </div>
+
+  {{ ajax_block(
+    partials,
+    updates_url,
+    'messages',
+  ) }}
+
+  {% if current_user.has_permissions('send_messages') %}
+    <p class="sms-message-reply-link">
+      <a class="govuk-link govuk-link--no-visited-state" href="{{ url_for('main.conversation_reply', service_id=current_service.id, notification_id=notification_id) }}">Send a text message to this phone number</a>
+    </p>
+  {% endif %}
 
 {% endblock %}
