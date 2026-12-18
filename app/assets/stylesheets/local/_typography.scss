@@ -66,3 +66,10 @@
   @include govuk-font-tabular-numbers;
   letter-spacing: 0.5em;
 }
+
+// base font size for elements in 'main'
+// copied from app/assets/stylesheets/govuk-elements/_elements-typography.scss
+main {
+  @include govuk-font(19);
+  -webkit-font-smoothing: antialiased;
+}
