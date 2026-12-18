@@ -3615,7 +3615,7 @@ def mock_get_organisation_by_domain(notify_admin, mocker):
 @pytest.fixture(scope="function")
 def mock_get_organisation_nhs_gp(notify_admin, mocker):
     def _get_organisation(domain):
-        return organisation_json(ORGANISATION_ID, organisation_type="nhs_gp")
+        return organisation_json(ORGANISATION_ID, organisation_type="nhs_gp", agreement_signed=True)
 
     return mocker.patch("app.organisations_client.get_organisation", side_effect=_get_organisation)
 
