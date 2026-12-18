@@ -12,7 +12,7 @@ from app.utils.login import (
 @main.route("/resend-email-verification")
 @redirect_to_sign_in
 def resend_email_verification():
-    user = User.from_email_address(session["user_details"]["email"])
+    user = User.from_email_address(session["registration_email"]["email"])
     user.send_verify_email()
     return render_template("views/resend-email-verification.html", email=user.email_address)
 

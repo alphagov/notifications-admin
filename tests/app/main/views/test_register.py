@@ -80,13 +80,12 @@ def test_register_creates_new_user_and_redirects_to_continue_page(
     }
 
     user_id = str(uuid4())
-    inactive_user = User(create_user(id = user_id, state="pending"))
-    active_user = User(create_user(id = user_id, state="active"))
+    active_user = User(create_user(id=user_id, state="active"))
 
     mocker.patch(
-            "app.models.user.User.from_email_address_or_none",
-            side_effect=[None],
-        )
+        "app.models.user.User.from_email_address_or_none",
+        side_effect=[None],
+    )
 
     mocker.patch(
         "app.models.user.User.from_email_address",
