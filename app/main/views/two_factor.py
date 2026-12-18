@@ -63,7 +63,15 @@ def two_factor_email(token):
 @main.route("/two-factor-sms", methods=["GET", "POST"])
 @redirect_to_sign_in
 def two_factor_sms():
-    user_id = session["user_details"]["id"]
+    try:
+        user_id = session["user_details"]["id"]
+    except KeyError as e:
+        current_app.logger.warning(
+            "Key Error: Tried to Access user_details from session when it does not exist: %s",
+            e,
+            extra={"exception_info": e},
+        )
+        raise e
     user = User.from_id(user_id)
 
     def _check_code(code):
@@ -90,7 +98,15 @@ def two_factor_sms():
 @main.route("/two-factor-webauthn", methods=["GET"])
 @redirect_to_sign_in
 def two_factor_webauthn():
-    user_id = session["user_details"]["id"]
+    try:
+        user_id = session["user_details"]["id"]
+    except KeyError as e:
+        current_app.logger.warning(
+            "Key Error: Tried to Access user_details from session when it does not exist: %s",
+            e,
+            extra={"exception_info": e},
+        )
+        raise e
     user = User.from_id(user_id)
 
     if not user.webauthn_auth:
