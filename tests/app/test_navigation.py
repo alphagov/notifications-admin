@@ -656,15 +656,20 @@ def test_caseworkers_see_jobs_nav_if_jobs_exist(
 def test_make_this_service_live_link_is_shown_in_limited_circumstances(
     client_request,
     service_one,
+    organisation_one,
     platform_admin_user,
     mock_get_service_templates,
     mock_get_template_folders,
     mock_get_api_keys,
     mock_get_organisation,
-    fake_uuid,
+    mocker,
 ):
+    organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     service_one["has_active_go_live_request"] = True
-    service_one["organisation"] = fake_uuid
+    service_one["organisation"] = organisation_one["id"]
 
     client_request.login(platform_admin_user)
 
@@ -683,14 +688,19 @@ def test_make_this_service_live_link_is_shown_in_limited_circumstances(
 def test_make_your_service_live_link_shows_if_service_is_in_trial_mode_and_user_has_manage_settings_permission(
     client_request,
     service_one,
+    organisation_one,
     active_user_with_permissions,
     mock_get_service_templates,
     mock_get_template_folders,
     mock_get_api_keys,
-    fake_uuid,
+    mocker,
 ):
+    organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     service_one["has_active_go_live_request"] = True
-    service_one["organisation"] = fake_uuid
+    service_one["organisation"] = organisation_one["id"]
 
     client_request.login(active_user_with_permissions)
 
