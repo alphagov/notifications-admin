@@ -253,7 +253,7 @@ def test_should_return_redirect_when_user_is_pending(
         _expected_redirect=url_for("main.resend_email_verification"),
     )
     with client_request.session_transaction() as s:
-        assert s["user_details"] == {"email": api_user_pending["email_address"], "id": api_user_pending["id"]}
+        assert s["registration_email"] == {"email": api_user_pending["email_address"], "id": api_user_pending["id"]}
 
 
 @pytest.mark.parametrize(

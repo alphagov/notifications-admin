@@ -12,7 +12,7 @@ def test_should_render_email_verification_resend_show_email_address_and_resend_v
 ):
     client_request.logout()
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+        session["registration_email"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
     page = client_request.get("main.resend_email_verification")
 
     assert page.select_one("h1").string == "Check your inbox"
