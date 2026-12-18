@@ -1,4 +1,4 @@
-from flask import redirect, render_template, request, session, url_for, current_app
+from flask import current_app, redirect, render_template, request, session, url_for
 
 from app import user_api_client
 from app.main import main
