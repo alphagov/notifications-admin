@@ -20,17 +20,22 @@
       {{ pill(years, selected_year, big_number_args={'smallest': True}) }}
     </div>
     <div id='pill-selected-item'>
-      <div class='govuk-grid-row'>
-        <div class='govuk-grid-column-one-third'>
-          <h2 class='govuk-heading-s govuk-!-margin-bottom-1'>Emails</h2>
-          <div class="keyline-block">
+      <div class="usage-grid">
+        <div class="usage-grid__column">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-1 usage-grid__heading">Emails</h2>
+          <div class="keyline-block usage-grid__sent-allowance">
             {{ big_number(emails_sent, 'sent', **big_number_kwargs) }}
             {{ big_number("Unlimited", 'free allowance', **big_number_kwargs) }}
           </div>
+
+          <div class="keyline-block usage-grid__spend">
+            &nbsp;
+          </div>
         </div>
-        <div class='govuk-grid-column-one-third'>
-          <h2 class='govuk-heading-s govuk-!-margin-bottom-1'>Text messages</h2>
-          <div class="keyline-block">
+
+        <div class="usage-grid__column">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-1 usage-grid__heading">Text messages</h2>
+          <div class="keyline-block usage-grid__sent-allowance">
             {{ big_number(sms_sent, 'sent', **big_number_kwargs) }}
             {{ big_number(sms_free_allowance, 'free allowance', **big_number_kwargs) }}
             {% if sms_free_allowance > 0 %}
@@ -46,23 +51,8 @@
               {% endif %}
             {% endfor %}
           </div>
-        </div>
-        <div class='govuk-grid-column-one-third'>
-          <h2 class='govuk-heading-s govuk-!-margin-bottom-1'>Letters</h2>
-          <div class="keyline-block">
-            {{ big_number(letter_sent, 'sent', **big_number_kwargs) }}
-          </div>
-        </div>
-      </div>
 
-      <div class='govuk-grid-row'>
-        <div class='govuk-grid-column-one-third'>
-          <div class="keyline-block">
-            &nbsp;
-          </div>
-        </div>
-        <div class='govuk-grid-column-one-third'>
-          <div class="keyline-block">
+          <div class="keyline-block usage-grid__spend">
             {{ big_number(
               sms_cost,
               'spent',
@@ -71,17 +61,22 @@
             ) }}
           </div>
         </div>
-        <div class='govuk-grid-column-one-third'>
-          <div class="keyline-block">
+
+        <div class="usage-grid__column">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-1 usage-grid__heading">Letters</h2>
+          <div class="keyline-block usage-grid__sent-allowance">
+            {{ big_number(letter_sent, 'sent', **big_number_kwargs) }}
+          </div>
+
+          <div class="keyline-block usage-grid__spend">
             {{ big_number(
-                letter_cost,
-                'spent',
-                currency="£",
-                **big_number_kwargs
-              ) }}
+              letter_cost,
+              'spent',
+              currency="£",
+              **big_number_kwargs
+            ) }}
           </div>
         </div>
-
       </div>
 
       {% if months %}
