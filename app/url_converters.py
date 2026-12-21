@@ -1,7 +1,7 @@
 from flask import abort
 from notifications_utils.base64_uuid import base64_to_uuid, uuid_to_base64
 from werkzeug.routing import BaseConverter, ValidationError
-
+from enum import StrEnum, auto
 from app.models.feedback import PROBLEM_TICKET_TYPE, QUESTION_TICKET_TYPE
 from app.models.service import Service
 
@@ -10,9 +10,16 @@ class AgreementTypeConverter(BaseConverter):
     regex = "(?:crown|non-crown)"
 
 
+class TemplateType(StrEnum):
+    email = auto()
+    sms = auto()
+    letter = auto()
+
 class TemplateTypeConverter(BaseConverter):
     regex = f"(?:{'|'.join(Service.TEMPLATE_TYPES)})"
 
+    def to_python(self, value):
+        return TemplateType(value)
 
 class BrandingTypeConverter(BaseConverter):
     regex = "(?:email|letter)"
