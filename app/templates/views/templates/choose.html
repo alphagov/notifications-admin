@@ -2,7 +2,7 @@
 {% from "components/pill.html" import pill %}
 {% from "components/live-search.html" import live_search %}
 {% from "components/form.html" import form_wrapper %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 
 {% extends "withnav_template.html" %}
 
@@ -16,7 +16,7 @@
 
   {% if (not current_service.all_templates) and (not current_service.all_template_folders) %}
 
-     {{ page_header(page_title, size='medium') }}
+     {{ govuk_page_header(page_title, size='m') }}
 
      <p class="govuk-body">
       {% if current_user.has_permissions('manage_templates') %}
