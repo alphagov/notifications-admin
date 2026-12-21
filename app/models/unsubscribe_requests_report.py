@@ -17,6 +17,7 @@ class UnsubscribeRequestsReport(JSONModel):
     earliest_timestamp: datetime
     latest_timestamp: datetime
     processed_by_service_at: datetime | None
+    all_reports: "UnsubscribeRequestsReports"
 
     __sort_attribute__ = "earliest_timestamp"
 
