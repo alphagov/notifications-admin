@@ -17,7 +17,7 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-five-sixths">
-    <span class="govuk-caption-xl govuk-!-margin-bottom-0">Accept our data processing and financial agreement</span>
+    <span class="govuk-caption-xl">Accept our data processing and financial agreement</span>
 
     {%  set contentHtml%}
             {% call govukFieldset({
@@ -28,7 +28,7 @@
        {% endcall %}
     {% endset -%}
 
-    {% call form_wrapper(class='top-gutter govuk-!-margin-top-0') %}
+    {% call form_wrapper() %}
         {{ form.who(param_extensions={
           "fieldset": {
             "legend": {"isPageHeading": True, "classes": "govuk-fieldset__legend--l"},
