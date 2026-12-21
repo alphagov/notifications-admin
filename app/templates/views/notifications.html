@@ -1,6 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/ajax-block.html" import ajax_block %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/form.html" import form_wrapper %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 
@@ -21,7 +21,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header(page_title) }}
+  {{ govuk_page_header(page_title) }}
 
   {# the blue pills only show for sms and email #}
   {% if message_type != "letter" %}

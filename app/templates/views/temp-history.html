@@ -1,5 +1,5 @@
 {% extends "withnav_template.html" %}
-{% from "components/page-header.html" import page_header %}
+{% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "components/pill.html" import pill %}
 
 {% block service_page_title %}
@@ -8,7 +8,7 @@
 
 {% block maincolumn_content %}
 
-  {{ page_header("Audit events") }}
+  {{ govuk_page_header("Audit events") }}
 
   {% if show_navigation %}
     <div class="bottom-gutter">
