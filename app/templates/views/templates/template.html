@@ -12,38 +12,34 @@
 {% block maincolumn_content %}
 
   {% if show_redaction_message %}
-    <div class="bottom-gutter">
-      {% call banner_wrapper(type='dangerous', subhead='Are you sure you want to hide personalisation after sending?') %}
-        <ul class="govuk-list govuk-list--bullet govuk-!-margin-top-1 govuk-!-margin-bottom-2">
-          <li>
-            You will not be able to see personalised content in Notify for this template
-          </li>
-          <li>
-            You cannot undo this
-          </li>
-        </ul>
-        {% call form_wrapper() %}
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          {{ govukButton({ "text": "Confirm", "classes": "govuk-button--warning govuk-!-margin-top-2" }) }}
-        {% endcall %}
+    {% call banner_wrapper(type='dangerous', subhead='Are you sure you want to hide personalisation after sending?') %}
+      <ul class="govuk-list govuk-list--bullet govuk-!-margin-top-1 govuk-!-margin-bottom-2">
+        <li>
+          You will not be able to see personalised content in Notify for this template
+        </li>
+        <li>
+          You cannot undo this
+        </li>
+      </ul>
+      {% call form_wrapper() %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        {{ govukButton({ "text": "Confirm", "classes": "govuk-button--warning govuk-!-margin-top-2" }) }}
       {% endcall %}
-    </div>
+    {% endcall %}
   {% else %}
-    <div class="govuk-grid-row">
-      <div class="{% if current_user.has_permissions('manage_templates') and template.template_type == 'letter' %} govuk-grid-column-five-sixths {% else %} govuk-grid-column-full {% endif %}">
-        {{ folder_path(
-          folders=current_service.get_template_path(template._template),
-          service=current_service,
-          template_type='all',
-          current_user=current_user
-        ) }}
-      </div>
-      {% if current_user.has_permissions('manage_templates') and template.template_type == 'letter' %}
-        <div class="govuk-grid-column-one-sixth">
-          <a href="{{ url_for('main.rename_template', service_id=current_service.id, template_id=template.id) }}" class="govuk-link govuk-link--no-visited-state folder-heading-manage-link">Rename<span class="govuk-visually-hidden"> this template</span></a>
-        </div>
-      {% endif %}
+    {% if current_user.has_permissions('manage_templates') and template.template_type == 'letter' %}
+    <div class="folder-heading--with-aside">
+    {% endif %}
+      {{ folder_path(
+        folders=current_service.get_template_path(template._template),
+        service=current_service,
+        template_type='all',
+        current_user=current_user
+      ) }}
+    {% if current_user.has_permissions('manage_templates') and template.template_type == 'letter' %}
+      <a href="{{ url_for('main.rename_template', service_id=current_service.id, template_id=template.id) }}" class="govuk-link govuk-link--no-visited-state folder-heading-manage-link">Rename<span class="govuk-visually-hidden"> this template</span></a>
     </div>
+    {% endif %}
   {% endif %}
 
   {% if template._template.archived %}
