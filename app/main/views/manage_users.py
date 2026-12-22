@@ -208,6 +208,11 @@ def service_join_request_approve(service_id, request_id):
             )
 
         if form.join_service_approve_request.data == SERVICE_JOIN_REQUEST_REJECTED:
+            service_join_request.update(
+                status=SERVICE_JOIN_REQUEST_REJECTED,
+                status_changed_by_id=current_user.id,
+            )
+
             return redirect(
                 url_for(
                     "main.service_join_request_refused",
@@ -277,11 +282,6 @@ def service_join_request_refused(service_id, request_id):
 
     service_join_request = ServiceJoinRequest.from_id(request_id, service_id)
     requested_by = service_join_request.requester
-
-    service_join_request.update(
-        status=SERVICE_JOIN_REQUEST_REJECTED,
-        status_changed_by_id=current_user.id,
-    )
 
     return render_template(
         "views/join-service-request-refused.html",

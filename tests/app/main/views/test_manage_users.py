@@ -3044,15 +3044,7 @@ def test_service_join_request_refused(
         request_id=request_id,
     )
 
-    mock_update_service_join_requests.assert_called_once_with(
-        request_id,
-        mock_requester["id"],
-        SERVICE_ONE_ID,
-        status=SERVICE_JOIN_REQUEST_REJECTED,
-        status_changed_by_id=current_user.id,
-    )
-
-    assert mock_update_service_join_requests.called
+    assert not mock_update_service_join_requests.called
 
     assert f"Tell {mock_requester['name']} you have refused their request" in page.text.strip()
     assert f"Tell {mock_requester['name']} you have refused their request" in page.select_one("h1").text.strip()
@@ -3087,6 +3079,7 @@ def test_service_join_request_redirects_to_refused_on_reject(
         "app.organisations_client.get_organisation",
         return_value=organisation_json(id_=ORGANISATION_ID, can_ask_to_join_a_service=True),
     )
+    mock_update_service_join_requests = mocker.patch("app.service_api_client.update_service_join_requests")
 
     request_id = sample_uuid()
 
@@ -3104,6 +3097,13 @@ def test_service_join_request_redirects_to_refused_on_reject(
             service_id=SERVICE_ONE_ID,
             request_id=request_id,
         ),
+    )
+    mock_update_service_join_requests.assert_called_once_with(
+        request_id,
+        mock_requester["id"],
+        SERVICE_ONE_ID,
+        status=SERVICE_JOIN_REQUEST_REJECTED,
+        status_changed_by_id=current_user.id,
     )
 
 
