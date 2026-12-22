@@ -1,5 +1,6 @@
 {% extends "withnav_template.html" %}
 {% from "components/copy-to-clipboard.html" import copy_to_clipboard %}
+{% from "components/form.html" import form_wrapper %}
 {% from "components/govuk-page-header.html" import govuk_page_header %}
 {% from "govuk_frontend_jinja/components/button/macro.html" import govukButton %}
 {% from "govuk_frontend_jinja/components/back-link/macro.html" import govukBackLink %}
@@ -30,7 +31,17 @@
         </div>
         <div class="govuk-grid-column-one-quarter">
           {% if current_service.default_letter_contact_block and current_user.has_permissions('manage_service') %}
-              <a class="govuk-link govuk-link--no-visited-state user-list-edit-link" href="{{ url_for('main.service_make_blank_default_letter_contact', service_id =current_service.id) }}">Make default</a>
+              {% call form_wrapper(action=url_for("main.service_make_blank_default_letter_contact", service_id =current_service.id)) %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {{ govukButton ({
+                  "text": "Make default",
+                  "classes": "user-list-edit-link govuk-button--as-link govuk-button--as-link-standard-weight",
+                  "attributes": {
+                    "role": "link"
+                  }
+                }) }}
+              {% endcall %}
           {% endif %}
         </div>
       </div>
