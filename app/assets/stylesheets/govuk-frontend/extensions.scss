@@ -329,6 +329,7 @@ $govuk-grid-widths: map.merge($govuk-grid-widths, $notify-grid-widths);
   padding: 0;
   margin:0;
   box-shadow: none;
+  text-align: start;
   text-decoration: underline;
   text-decoration-thickness: max(1px, .0625rem);
   text-underline-offset: .1578em;
@@ -350,6 +351,18 @@ $govuk-grid-widths: map.merge($govuk-grid-widths, $notify-grid-widths);
   &:focus:not(:active):not(:hover) {
     @include govuk-focused-text;
   }
+}
+
+// button that looks like a link used for the tour
+.govuk-button--as-link-inverse,
+.govuk-button--as-link-inverse:hover {
+   color: govuk-functional-colour(inverse-text);
+   line-height: 1.25;
+   border: 0;
+}
+
+.govuk-button--as-link-inverse:focus {
+   color: govuk-functional-colour(focus-text);
 }
 
 // extended to align to the 'left'
