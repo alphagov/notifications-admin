@@ -59,12 +59,14 @@ class Notification(JSONModel):
         return self.template.get("redact_personalisation")
 
     @property
-    def key_type(self):
-        return self._dict.get("key_type")
+    def key_type(self) -> APIKey.Type | None:
+        if "key_type" in self._dict:
+            return APIKey.Type(self._dict["key_type"])
+        return None
 
     @property
     def sent_with_test_key(self):
-        return self.key_type == APIKey.TYPE_TEST
+        return self.key_type == APIKey.Type.test
 
     @property
     def sent_by(self):
