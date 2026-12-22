@@ -39,6 +39,7 @@ class Notification(JSONModel):
     created_by_email_address: str | None
     job_name: str | None
     api_key_name: str | None
+    key_type: APIKey.Type | None
 
     __sort_attribute__ = "created_at"
 
@@ -57,12 +58,6 @@ class Notification(JSONModel):
     @property
     def redact_personalisation(self):
         return self.template.get("redact_personalisation")
-
-    @property
-    def key_type(self) -> APIKey.Type | None:
-        if "key_type" in self._dict:
-            return APIKey.Type(self._dict["key_type"])
-        return None
 
     @property
     def sent_with_test_key(self):
