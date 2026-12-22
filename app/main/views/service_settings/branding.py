@@ -348,7 +348,7 @@ def _should_set_default_org_email_branding(branding_choice):
     org_doesnt_have_default_branding = current_service.organisation.email_branding_id is None
     # 3. and the organisation is not central government
     #    (it might be appropriate for them to keep GOV.UK as a default instead)
-    org_not_central = current_service.organisation_type != Organisation.TYPE_CENTRAL
+    org_not_central = current_service.organisation_type != Organisation.Type.central
     # 4. and the organisation has no other live services
     no_other_live_services_in_org = not any(
         service.id != current_service.id for service in current_service.organisation.live_services

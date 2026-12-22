@@ -152,7 +152,7 @@ def _handle_change_default_email_branding(form, new_default_branding_id) -> Resp
 @main.route("/organisations/<uuid:org_id>/settings/email-branding", methods=["GET", "POST"])
 @user_is_platform_admin
 def organisation_email_branding(org_id):
-    is_central_government = current_organisation.organisation_type == Organisation.TYPE_CENTRAL
+    is_central_government = current_organisation.organisation_type == Organisation.Type.central
     remove_branding_id = request.args.get("remove_branding_id")
     change_default_branding_to_govuk = "change_default_branding_to_govuk" in request.args
     new_default_branding_id = request.args.get("new_default_branding_id")
