@@ -32,6 +32,12 @@ def test_join_service_choose_service(
             service_json(SERVICE_ONE_ID, "service one", restricted=False),
             service_json(SERVICE_TWO_ID, "service two", restricted=False),
             service_json(str(UUID(version=4, int=1234)), "service three (trial mode)"),
+            service_json(
+                str(UUID(version=4, int=1235)),
+                "service four (does not count as live)",
+                restricted=False,
+                count_as_live=False,
+            ),
         ],
     )
     page = client_request.get(
@@ -46,6 +52,41 @@ def test_join_service_choose_service(
     assert [link["href"] for link in page.select(".browse-list-item a")] == [
         url_for("main.join_service_ask", service_to_join_id=SERVICE_ONE_ID),
         url_for("main.join_service_ask", service_to_join_id=SERVICE_TWO_ID),
+    ]
+
+
+def test_join_service_choose_service_shows_services_that_do_not_count_as_live_to_platform_admin(
+    client_request,
+    platform_admin_user,
+    mocker,
+):
+    mocker.patch(
+        "app.organisations_client.get_organisation_by_domain",
+        return_value=organisation_json(can_ask_to_join_a_service=True),
+    )
+    mocker.patch(
+        "app.organisations_client.get_organisation_services",
+        return_value=[
+            service_json(SERVICE_ONE_ID, "service one", restricted=False),
+            service_json(SERVICE_TWO_ID, "service two", restricted=False),
+            service_json(str(UUID(version=4, int=1234)), "service three (trial mode)"),
+            service_json(
+                str(UUID(version=4, int=1235)),
+                "service four (does not count as live)",
+                restricted=False,
+                count_as_live=False,
+            ),
+        ],
+    )
+    client_request.login(platform_admin_user)
+
+    page = client_request.get("main.join_service_choose_service")
+
+    assert normalize_spaces(page.select_one("main p").text) == "Test Organisation has 3 live services"
+    assert [normalize_spaces(item.text) for item in page.select(".browse-list-item")] == [
+        "service four (does not count as live)",
+        "service one",
+        "service two",
     ]
 
 
@@ -89,6 +130,66 @@ def test_cannot_join_service_without_organisation_permission(
         service_to_join_id=SERVICE_ONE_ID,
         _expected_status=403,
     )
+
+
+@pytest.mark.parametrize(
+    "count_as_live, expected_status",
+    (
+        (True, 200),
+        (False, 403),
+    ),
+)
+def test_can_only_join_service_that_counts_as_live(
+    client_request,
+    service_one,
+    mock_get_organisation_by_domain,
+    count_as_live,
+    expected_status,
+    mocker,
+):
+    service_one["organisation"] = ORGANISATION_ID
+    service_one["restricted"] = False
+    service_one["count_as_live"] = count_as_live
+    mocker.patch(
+        "app.organisations_client.get_organisation",
+        return_value=organisation_json(id_=ORGANISATION_ID, can_ask_to_join_a_service=True),
+    )
+    mocker.patch(
+        "app.models.user.Users._get_items",
+        return_value=[create_active_user_with_permissions(with_unique_id=True)],
+    )
+
+    client_request.login(create_service_two_user_with_permissions())
+    client_request.get(
+        "main.join_service_ask",
+        service_to_join_id=SERVICE_ONE_ID,
+        _expected_status=expected_status,
+    )
+
+
+def test_platform_admin_can_join_service_that_does_not_count_as_live(
+    client_request,
+    platform_admin_user,
+    service_one,
+    mock_get_organisation_by_domain,
+    mocker,
+):
+    service_one["organisation"] = ORGANISATION_ID
+    service_one["restricted"] = False
+    service_one["count_as_live"] = False
+    mocker.patch(
+        "app.organisations_client.get_organisation",
+        return_value=organisation_json(id_=ORGANISATION_ID, can_ask_to_join_a_service=True),
+    )
+    mocker.patch(
+        "app.models.user.Users._get_items",
+        return_value=[create_active_user_with_permissions(with_unique_id=True)],
+    )
+
+    client_request.login(platform_admin_user)
+    page = client_request.get("main.join_service_ask", service_to_join_id=SERVICE_ONE_ID)
+
+    assert normalize_spaces(page.select_one("h1").text) == "Ask to join this service"
 
 
 def test_cannot_join_service_for_different_organisation(
