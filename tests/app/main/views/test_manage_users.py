@@ -1580,7 +1580,7 @@ def test_cancel_invited_user_cancels_user_invitations(
     mock_cancel = mocker.patch("app.invite_api_client.cancel_invited_user")
     mocker.patch("app.invite_api_client.get_invited_user_for_service", return_value=sample_invite)
 
-    page = client_request.get(
+    page = client_request.post(
         "main.cancel_invited_user",
         service_id=SERVICE_ONE_ID,
         invited_user_id=sample_invite["id"],
@@ -1602,7 +1602,7 @@ def test_cancel_invited_user_doesnt_work_if_user_not_invited_to_this_service(
     mocker,
 ):
     mock_cancel = mocker.patch("app.invite_api_client.cancel_invited_user")
-    client_request.get(
+    client_request.post(
         "main.cancel_invited_user",
         service_id=SERVICE_ONE_ID,
         invited_user_id=sample_uuid(),

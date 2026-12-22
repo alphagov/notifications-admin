@@ -353,6 +353,11 @@ $govuk-grid-widths: map.merge($govuk-grid-widths, $notify-grid-widths);
   }
 }
 
+// button that looks like a link for places where we don't want the heavier font-weight
+.govuk-button--as-link-standard-weight {
+  font-weight: 400;
+}
+
 // button that looks like a link used for the tour
 .govuk-button--as-link-inverse,
 .govuk-button--as-link-inverse:hover {
