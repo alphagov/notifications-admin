@@ -10,7 +10,7 @@ from app.constants import PERMISSION_CAN_MAKE_SERVICES_LIVE
 from app.models.webauthn_credential import WebAuthnCredential
 from tests import sample_uuid
 from tests.conftest import SERVICE_ONE_ID
-from tests.utils import RedisClientMock
+from tests.utils import RedisClientMock, uuid_A_str, uuid_a_str, uuid_B_str
 
 user_id = sample_uuid()
 
@@ -50,9 +50,9 @@ def test_client_uses_correct_find_by_email(notify_admin, mocker, api_user_active
 
 
 def test_client_only_updates_allowed_attributes(notify_admin, mocker):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=uuid_a_str)
     with pytest.raises(TypeError) as error:
-        user_api_client.update_user_attribute("user_id", id="1")
+        user_api_client.update_user_attribute("user_id", id=uuid_a_str)
     assert str(error.value) == "Not allowed to update user attributes: id"
 
 
@@ -96,7 +96,7 @@ def test_client_passes_admin_url_when_sending_email_auth(
 def test_client_converts_admin_permissions_to_db_permissions_on_edit(notify_admin, mocker):
     mock_post = mocker.patch("app.notify_client.user_api_client.UserApiClient.post")
 
-    user_api_client.set_user_permissions("user_id", "service_id", permissions={"send_messages", "view_activity"})
+    user_api_client.set_user_permissions(uuid_A_str, uuid_B_str, permissions={"send_messages", "view_activity"})
 
     assert sorted(mock_post.call_args[1]["data"]["permissions"], key=lambda x: x["permission"]) == sorted(
         [
@@ -113,7 +113,7 @@ def test_client_converts_admin_permissions_to_db_permissions_on_add_to_service(n
     mock_post = mocker.patch("app.notify_client.user_api_client.UserApiClient.post", return_value={"data": {}})
 
     user_api_client.add_user_to_service(
-        "service_id", "user_id", permissions={"send_messages", "view_activity"}, folder_permissions=[]
+        uuid_A_str, uuid_B_str, permissions={"send_messages", "view_activity"}, folder_permissions=[]
     )
 
     assert sorted(mock_post.call_args[1]["data"]["permissions"], key=lambda x: x["permission"]) == sorted(

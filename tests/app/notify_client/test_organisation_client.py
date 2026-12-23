@@ -3,7 +3,15 @@ from unittest.mock import ANY, call
 import pytest
 
 from app import organisations_client
-from tests.utils import RedisClientMock
+from tests.utils import (
+    RedisClientMock,
+    uuid_a,
+    uuid_A_str,
+    uuid_a_str,
+    uuid_b,
+    uuid_B_str,
+    uuid_b_str,
+)
 
 
 @pytest.mark.parametrize(
@@ -219,47 +227,39 @@ def test_remove_user_from_organisation_deletes_user_cache(notify_admin, mocker):
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_delete = mocker.patch("app.notify_client.organisations_api_client.OrganisationsClient.delete")
 
-    org_id = "abcd-1234"
-    user_id = "efgh-5678"
-
     organisations_client.remove_user_from_organisation(
-        org_id=org_id,
-        user_id=user_id,
+        org_id=uuid_A_str,
+        user_id=uuid_B_str,
     )
 
-    mock_redis_delete.assert_called_with_args(f"user-{user_id}")
-    mock_delete.assert_called_with(f"/organisations/{org_id}/users/{user_id}")
+    mock_redis_delete.assert_called_with_args(f"user-{uuid_b_str}")
+    mock_delete.assert_called_with(f"/organisations/{uuid_a_str}/users/{uuid_b_str}")
 
 
 def test_archive_organisation(notify_admin, mocker):
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_post = mocker.patch("app.notify_client.organisations_api_client.OrganisationsClient.post")
 
-    org_id = "abcd-1234"
-
-    organisations_client.archive_organisation(org_id=org_id)
+    organisations_client.archive_organisation(org_id=uuid_A_str)
 
     mock_redis_delete.assert_called_with_args(
-        f"organisation-{org_id}-name",
+        f"organisation-{uuid_a_str}-name",
         "domains",
         "organisations",
     )
-    mock_post.assert_called_with(url=f"/organisations/{org_id}/archive", data=None)
+    mock_post.assert_called_with(url=f"/organisations/{uuid_a_str}/archive", data=None)
 
 
 def test_remove_email_branding_from_organisation_pool(notify_admin, mocker):
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_delete = mocker.patch("app.notify_client.organisations_api_client.OrganisationsClient.delete")
 
-    org_id = "abcd-1234"
-    branding_id = "efgh-5678"
-
     organisations_client.remove_email_branding_from_pool(
-        org_id=org_id,
-        branding_id=branding_id,
+        org_id=uuid_a,
+        branding_id=uuid_b,
     )
-    mock_redis_delete.assert_called_with_args(f"organisation-{org_id}-email-branding-pool")
-    mock_delete.assert_called_with(f"/organisations/{org_id}/email-branding-pool/{branding_id}")
+    mock_redis_delete.assert_called_with_args(f"organisation-{uuid_a_str}-email-branding-pool")
+    mock_delete.assert_called_with(f"/organisations/{uuid_a_str}/email-branding-pool/{uuid_b_str}")
 
 
 def test_get_letter_branding_pool(notify_admin, mocker):
@@ -269,16 +269,15 @@ def test_get_letter_branding_pool(notify_admin, mocker):
         return_value={"data": {"filename": "gov.svg"}},
     )
 
-    org_id = "abcd-1234"
-    organisations_client.get_letter_branding_pool(org_id)
+    organisations_client.get_letter_branding_pool(uuid_A_str)
 
     mock_redis_set.assert_called_once_with(
-        f"organisation-{org_id}-letter-branding-pool",
+        f"organisation-{uuid_a_str}-letter-branding-pool",
         '{"filename": "gov.svg"}',
         ex=2_419_200,
         skippable=True,
     )
-    mock_get.assert_called_with(url=f"/organisations/{org_id}/letter-branding-pool")
+    mock_get.assert_called_with(url=f"/organisations/{uuid_a_str}/letter-branding-pool")
 
 
 def test_add_brandings_to_letter_branding_pool(notify_admin, mocker, fake_uuid):
@@ -299,15 +298,12 @@ def test_remove_letter_branding_from_organisation_pool(notify_admin, mocker):
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_delete = mocker.patch("app.notify_client.organisations_api_client.OrganisationsClient.delete")
 
-    org_id = "abcd-1234"
-    branding_id = "efgh-5678"
-
     organisations_client.remove_letter_branding_from_pool(
-        org_id=org_id,
-        branding_id=branding_id,
+        org_id=uuid_B_str,
+        branding_id=uuid_A_str,
     )
-    mock_redis_delete.assert_called_with_args(f"organisation-{org_id}-letter-branding-pool")
-    mock_delete.assert_called_with(f"/organisations/{org_id}/letter-branding-pool/{branding_id}")
+    mock_redis_delete.assert_called_with_args(f"organisation-{uuid_b_str}-letter-branding-pool")
+    mock_delete.assert_called_with(f"/organisations/{uuid_b_str}/letter-branding-pool/{uuid_a_str}")
 
 
 def test_notify_users_of_request_to_go_live_for_service(notify_admin, mocker, fake_uuid):

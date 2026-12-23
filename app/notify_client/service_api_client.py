@@ -11,6 +11,7 @@ from app.constants import LetterLanguageOptions
 from app.extensions import redis_client
 from app.notify_client import NotifyAdminAPIClient, _attach_current_user, cache
 from app.utils.time import str_no_tz
+from app.utils.types import UUID_
 
 ALLOWED_TEMPLATE_ATTRIBUTES = {
     "content",
@@ -65,10 +66,10 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         Retrieve a service.
         """
-        return self.get(f"/service/{service_id}")
+        return self.get(f"/service/{UUID_(service_id)}")
 
     def get_service_statistics(self, service_id, limit_days=None):
-        return self.get(f"/service/{service_id}/statistics", params={"limit_days": limit_days})["data"]
+        return self.get(f"/service/{UUID_(service_id)}/statistics", params={"limit_days": limit_days})["data"]
 
     def get_services(self, params_dict=None):
         """
@@ -138,7 +139,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         if disallowed_attributes := ", ".join(disallowed_attributes):
             raise TypeError(f"Not allowed to update service attributes: {disallowed_attributes}")
 
-        endpoint = f"/service/{service_id}"
+        endpoint = f"/service/{UUID_(service_id)}"
         return self.post(endpoint, data)
 
     @cache.delete("live-service-and-organisation-counts")
@@ -176,7 +177,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
     def archive_service(self, service_id, cached_service_user_ids):
         if cached_service_user_ids:
             redis_client.delete(*map("user-{}".format, cached_service_user_ids))
-        return self.post(f"/service/{service_id}/archive", data=None)
+        return self.post(f"/service/{UUID_(service_id)}/archive", data=None)
 
     @cache.delete("service-{service_id}")
     @cache.delete("user-{user_id}")
@@ -184,7 +185,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         Remove a user from a service
         """
-        endpoint = f"/service/{service_id}/users/{user_id}"
+        endpoint = f"/service/{UUID_(service_id)}/users/{UUID_(user_id)}"
         data = _attach_current_user({})
         return self.delete(endpoint, data)
 
@@ -228,7 +229,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
                 "has_unsubscribe_link": has_unsubscribe_link,
             }
         data = _attach_current_user(data)
-        endpoint = f"/service/{service_id}/template"
+        endpoint = f"/service/{UUID_(service_id)}/template"
         return self.post(endpoint, data)
 
     @cache.delete("service-{service_id}-templates")
@@ -241,14 +242,14 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         if disallowed_attributes:
             raise TypeError(f"Not allowed to update template attributes: {', '.join(disallowed_attributes)}")
         data = _attach_current_user(kwargs)
-        endpoint = f"/service/{service_id}/template/{template_id}"
+        endpoint = f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}"
         return self.post(endpoint, data)
 
     @cache.delete("service-{service_id}-templates")
     @cache.delete_by_pattern("service-{service_id}-template-{id_}*")
     def redact_service_template(self, service_id, id_):
         return self.post(
-            f"/service/{service_id}/template/{id_}",
+            f"/service/{UUID_(service_id)}/template/{UUID_(id_)}",
             _attach_current_user({"redact_personalisation": True}),
         )
 
@@ -259,14 +260,14 @@ class ServiceAPIClient(NotifyAdminAPIClient):
             "reply_to": reply_to,
         }
         data = _attach_current_user(data)
-        return self.post(f"/service/{service_id}/template/{template_id}", data)
+        return self.post(f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}", data)
 
     @cache.set("service-{service_id}-template-{template_id}-version-{version}")
     def get_service_template(self, service_id, template_id, version=None):
         """
         Retrieve a service template.
         """
-        endpoint = f"/service/{service_id}/template/{template_id}"
+        endpoint = f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}"
         if version:
             endpoint = f"{endpoint}/version/{version}"
         return self.get(endpoint)
@@ -276,7 +277,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         Retrieve a list of versions for a template
         """
-        endpoint = f"/service/{service_id}/template/{template_id}/versions"
+        endpoint = f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}/versions"
         return self.get(endpoint)
 
     @cache.set("service-{service_id}-template-precompiled")
@@ -284,14 +285,14 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         Returns the precompiled template for a service, creating it if it doesn't already exist
         """
-        return self.get(f"/service/{service_id}/template/precompiled")
+        return self.get(f"/service/{UUID_(service_id)}/template/precompiled")
 
     @cache.set("service-{service_id}-templates")
     def get_service_templates(self, service_id):
         """
         Retrieve all templates for service.
         """
-        endpoint = f"/service/{service_id}/template"
+        endpoint = f"/service/{UUID_(service_id)}/template"
         return self.get(endpoint)
 
     @cache.delete("service-{service_id}-templates")
@@ -300,68 +301,68 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         Set a service template's archived flag to True
         """
-        endpoint = f"/service/{service_id}/template/{template_id}"
+        endpoint = f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}"
         data = {"archived": True}
         data = _attach_current_user(data)
         return self.post(endpoint, data=data)
 
     # Temp access of service history data. Includes service and api key history
     def get_service_history(self, service_id):
-        return self.get(f"/service/{service_id}/history")["data"]
+        return self.get(f"/service/{UUID_(service_id)}/history")["data"]
 
     def get_monthly_notification_stats(self, service_id, year):
-        return self.get(f"/service/{service_id}/notifications/monthly?year={year}")
+        return self.get(f"/service/{UUID_(service_id)}/notifications/monthly?year={year}")
 
     def get_guest_list(self, service_id):
-        return self.get(f"/service/{service_id}/guest-list")
+        return self.get(f"/service/{UUID_(service_id)}/guest-list")
 
     @cache.delete("service-{service_id}")
     def update_guest_list(self, service_id, data):
-        return self.put(f"/service/{service_id}/guest-list", data=data)
+        return self.put(f"/service/{UUID_(service_id)}/guest-list", data=data)
 
     def get_inbound_sms(self, service_id, user_number=""):
         # POST prevents the user phone number leaking into our logs
         return self.post(
-            f"/service/{service_id}/inbound-sms",
+            f"/service/{UUID_(service_id)}/inbound-sms",
             data={"phone_number": user_number},
         )
 
     def get_most_recent_inbound_sms(self, service_id, page=None):
         return self.get(
-            f"/service/{service_id}/inbound-sms/most-recent",
+            f"/service/{UUID_(service_id)}/inbound-sms/most-recent",
             params={"page": page},
         )
 
     def get_inbound_sms_by_id(self, service_id, notification_id):
-        return self.get(f"/service/{service_id}/inbound-sms/{notification_id}")
+        return self.get(f"/service/{UUID_(service_id)}/inbound-sms/{UUID_(notification_id)}")
 
     def get_inbound_sms_summary(self, service_id):
-        return self.get(f"/service/{service_id}/inbound-sms/summary")
+        return self.get(f"/service/{UUID_(service_id)}/inbound-sms/summary")
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def remove_service_inbound_sms(self, service_id, archive: bool):
-        return self.post(f"/service/{service_id}/inbound-sms/remove", data={"archive": archive})
+        return self.post(f"/service/{UUID_(service_id)}/inbound-sms/remove", data={"archive": archive})
 
     def get_most_recent_inbound_number_usage_date(self, service_id):
         return self.get(
-            f"/service/{service_id}/inbound-sms/most-recent-usage",
+            f"/service/{UUID_(service_id)}/inbound-sms/most-recent-usage",
         )
 
     def get_reply_to_email_addresses(self, service_id):
-        return self.get(f"/service/{service_id}/email-reply-to")
+        return self.get(f"/service/{UUID_(service_id)}/email-reply-to")
 
     def get_reply_to_email_address(self, service_id, reply_to_email_id):
-        return self.get(f"/service/{service_id}/email-reply-to/{reply_to_email_id}")
+        return self.get(f"/service/{UUID_(service_id)}/email-reply-to/{UUID_(reply_to_email_id)}")
 
     def verify_reply_to_email_address(self, service_id, email_address):
-        return self.post(f"/service/{service_id}/email-reply-to/verify", data={"email": email_address})
+        return self.post(f"/service/{UUID_(service_id)}/email-reply-to/verify", data={"email": email_address})
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def add_reply_to_email_address(self, service_id, email_address, is_default=False):
         return self.post(
-            f"/service/{service_id}/email-reply-to",
+            f"/service/{UUID_(service_id)}/email-reply-to",
             data={"email_address": email_address, "is_default": is_default},
         )
 
@@ -369,26 +370,26 @@ class ServiceAPIClient(NotifyAdminAPIClient):
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def update_reply_to_email_address(self, service_id, reply_to_email_id, email_address, is_default=False):
         return self.post(
-            f"/service/{service_id}/email-reply-to/{reply_to_email_id}",
+            f"/service/{UUID_(service_id)}/email-reply-to/{UUID_(reply_to_email_id)}",
             data={"email_address": email_address, "is_default": is_default},
         )
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def delete_reply_to_email_address(self, service_id, reply_to_email_id):
-        return self.post(f"/service/{service_id}/email-reply-to/{reply_to_email_id}/archive", data=None)
+        return self.post(f"/service/{UUID_(service_id)}/email-reply-to/{UUID_(reply_to_email_id)}/archive", data=None)
 
     def get_letter_contacts(self, service_id):
-        return self.get(f"/service/{service_id}/letter-contact")
+        return self.get(f"/service/{UUID_(service_id)}/letter-contact")
 
     def get_letter_contact(self, service_id, letter_contact_id):
-        return self.get(f"/service/{service_id}/letter-contact/{letter_contact_id}")
+        return self.get(f"/service/{UUID_(service_id)}/letter-contact/{UUID_(letter_contact_id)}")
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def add_letter_contact(self, service_id, contact_block, is_default=False):
         return self.post(
-            f"/service/{service_id}/letter-contact",
+            f"/service/{UUID_(service_id)}/letter-contact",
             data={"contact_block": contact_block, "is_default": is_default},
         )
 
@@ -396,74 +397,78 @@ class ServiceAPIClient(NotifyAdminAPIClient):
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def update_letter_contact(self, service_id, letter_contact_id, contact_block, is_default=False):
         return self.post(
-            f"/service/{service_id}/letter-contact/{letter_contact_id}",
+            f"/service/{UUID_(service_id)}/letter-contact/{UUID_(letter_contact_id)}",
             data={"contact_block": contact_block, "is_default": is_default},
         )
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def delete_letter_contact(self, service_id, letter_contact_id):
-        return self.post(f"/service/{service_id}/letter-contact/{letter_contact_id}/archive", data=None)
+        return self.post(f"/service/{UUID_(service_id)}/letter-contact/{UUID_(letter_contact_id)}/archive", data=None)
 
     def get_sms_senders(self, service_id):
-        return self.get(f"/service/{service_id}/sms-sender")
+        return self.get(f"/service/{UUID_(service_id)}/sms-sender")
 
     def get_sms_sender(self, service_id, sms_sender_id):
-        return self.get(f"/service/{service_id}/sms-sender/{sms_sender_id}")
+        return self.get(f"/service/{UUID_(service_id)}/sms-sender/{UUID_(sms_sender_id)}")
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def add_sms_sender(self, service_id, sms_sender, is_default=False):
         data = {"sms_sender": sms_sender, "is_default": is_default}
 
-        return self.post(f"/service/{service_id}/sms-sender", data=data)
+        return self.post(f"/service/{UUID_(service_id)}/sms-sender", data=data)
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def update_sms_sender(self, service_id, sms_sender_id, sms_sender, is_default=False):
         return self.post(
-            f"/service/{service_id}/sms-sender/{sms_sender_id}",
+            f"/service/{UUID_(service_id)}/sms-sender/{UUID_(sms_sender_id)}",
             data={"sms_sender": sms_sender, "is_default": is_default},
         )
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
     def delete_sms_sender(self, service_id, sms_sender_id):
-        return self.post(f"/service/{service_id}/sms-sender/{sms_sender_id}/archive", data=None)
+        return self.post(f"/service/{UUID_(service_id)}/sms-sender/{UUID_(sms_sender_id)}/archive", data=None)
 
     @cache.delete("service-{service_id}-data-retention")
     def create_service_data_retention(self, service_id, notification_type, days_of_retention):
         data = {"notification_type": notification_type, "days_of_retention": days_of_retention}
 
-        return self.post(f"/service/{service_id}/data-retention", data)
+        return self.post(f"/service/{UUID_(service_id)}/data-retention", data)
 
     @cache.delete("service-{service_id}-data-retention")
     def update_service_data_retention(self, service_id, data_retention_id, days_of_retention):
         data = {"days_of_retention": days_of_retention}
-        return self.post(f"/service/{service_id}/data-retention/{data_retention_id}", data)
+        return self.post(f"/service/{UUID_(service_id)}/data-retention/{UUID_(data_retention_id)}", data)
 
     @cache.delete("service-{service_id}")
     def create_service_callback_api(self, service_id, url, bearer_token, user_id, callback_type):
         data = {"url": url, "bearer_token": bearer_token, "updated_by_id": user_id, "callback_type": callback_type}
-        return self.post(f"/service/{service_id}/callback-api", data)
+        return self.post(f"/service/{UUID_(service_id)}/callback-api", data)
 
     @cache.delete("service-{service_id}")
     def update_service_callback_api(self, service_id, url, bearer_token, user_id, callback_api_id, callback_type):
         data = {"url": url, "updated_by_id": user_id, "callback_type": callback_type}
         if bearer_token:
             data["bearer_token"] = bearer_token
-        return self.post(f"/service/{service_id}/callback-api/{callback_api_id}", data)
+        return self.post(f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}", data)
 
     @cache.delete("service-{service_id}")
     def delete_service_callback_api(self, service_id, callback_api_id, callback_type):
-        return self.delete(f"/service/{service_id}/callback-api/{callback_api_id}?callback_type={callback_type}")
+        return self.delete(
+            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={callback_type}"
+        )
 
     def get_service_callback_api(self, service_id, callback_api_id, callback_type):
-        return self.get(f"/service/{service_id}/callback-api/{callback_api_id}?callback_type={callback_type}")["data"]
+        return self.get(
+            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={callback_type}"
+        )["data"]
 
     @cache.set("service-{service_id}-data-retention")
     def get_service_data_retention(self, service_id):
-        return self.get(f"/service/{service_id}/data-retention")
+        return self.get(f"/service/{UUID_(service_id)}/data-retention")
 
     @cache.delete("service-{service_id}-data-retention")
     def set_service_data_retention(self, service_id, days_of_retention):
@@ -482,14 +487,14 @@ class ServiceAPIClient(NotifyAdminAPIClient):
 
     @cache.set("service-{service_id}-returned-letters-statistics")
     def get_returned_letter_statistics(self, service_id):
-        return self.get(f"service/{service_id}/returned-letter-statistics")
+        return self.get(f"service/{UUID_(service_id)}/returned-letter-statistics")
 
     @cache.set("service-{service_id}-returned-letters-summary")
     def get_returned_letter_summary(self, service_id):
-        return self.get(f"service/{service_id}/returned-letter-summary")
+        return self.get(f"service/{UUID_(service_id)}/returned-letter-summary")
 
     def get_returned_letters(self, service_id, reported_at):
-        return self.get(f"service/{service_id}/returned-letters?reported_at={reported_at}")
+        return self.get(f"service/{UUID_(service_id)}/returned-letters?reported_at={reported_at}")
 
     def get_notification_count(self, service_id, notification_type) -> int:
         # if cache is not set return 0
@@ -498,23 +503,23 @@ class ServiceAPIClient(NotifyAdminAPIClient):
 
     @cache.set("service-{service_id}-unsubscribe-request-reports-summary")
     def get_unsubscribe_reports_summary(self, service_id):
-        return self.get(f"service/{service_id}/unsubscribe-request-reports-summary")
+        return self.get(f"service/{UUID_(service_id)}/unsubscribe-request-reports-summary")
 
     @cache.delete("service-{service_id}-unsubscribe-request-reports-summary")
     @cache.delete("service-{service_id}-unsubscribe-request-statistics")
     def process_unsubscribe_request_report(self, service_id, batch_id, data):
-        return self.post(f"service/{service_id}/process-unsubscribe-request-report/{batch_id}", data=data)
+        return self.post(f"service/{UUID_(service_id)}/process-unsubscribe-request-report/{UUID_(batch_id)}", data=data)
 
     @cache.set("service-{service_id}-unsubscribe-request-statistics")
     def get_unsubscribe_request_statistics(self, service_id):
-        return self.get(f"service/{service_id}/unsubscribe-request-statistics")
+        return self.get(f"service/{UUID_(service_id)}/unsubscribe-request-statistics")
 
     @cache.delete("service-{service_id}-unsubscribe-request-reports-summary")
     def create_unsubscribe_request_report(self, service_id, data):
-        return self.post(f"service/{service_id}/create-unsubscribe-request-report", data)
+        return self.post(f"service/{UUID_(service_id)}/create-unsubscribe-request-report", data)
 
     def get_unsubscribe_request_report(self, service_id, batch_id):
-        return self.get(f"service/{service_id}/unsubscribe-request-report/{batch_id}")
+        return self.get(f"service/{UUID_(service_id)}/unsubscribe-request-report/{UUID_(batch_id)}")
 
     @classmethod
     def parse_edit_service_http_error(cls, http_error):
@@ -542,18 +547,18 @@ class ServiceAPIClient(NotifyAdminAPIClient):
             "invite_link_host": self.admin_url,
             "reason": reason,
         }
-        return self.post(f"/service/{service_id}/service-join-request", data=data)
+        return self.post(f"/service/{UUID_(service_id)}/service-join-request", data=data)
 
     @cache.set("service-join-request-{request_id}")
     def get_service_join_request(self, request_id, service_id):
-        return self.get(f"/service/{service_id}/service-join-request/{request_id}")
+        return self.get(f"/service/{UUID_(service_id)}/service-join-request/{UUID_(request_id)}")
 
     @cache.delete("service-join-request-{request_id}")
     @cache.delete("user-{requester_id}")
     @cache.delete("service-{service_id}-template-folders")
     def update_service_join_requests(self, request_id, requester_id, service_id, **kwargs):
         data = dict(**kwargs)
-        return self.post(f"/service/{service_id}/service-join-request/{request_id}", data)
+        return self.post(f"/service/{UUID_(service_id)}/service-join-request/{UUID_(request_id)}", data)
 
 
 _service_api_client_context_var: ContextVar[ServiceAPIClient | None] = ContextVar("service_api_client")

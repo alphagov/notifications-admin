@@ -6,6 +6,7 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient, _attach_current_user, cache
+from app.utils.types import UUID_
 from app.utils.user_permissions import (
     all_ui_permissions,
     translate_permissions_from_ui_to_db,
@@ -29,24 +30,24 @@ class InviteApiClient(NotifyAdminAPIClient):
             "folder_permissions": folder_permissions,
         }
         data = _attach_current_user(data)
-        resp = self.post(url=f"/service/{service_id}/invite", data=data)
+        resp = self.post(url=f"/service/{UUID_(service_id)}/invite", data=data)
         return resp["data"]
 
     def update_invite(self, *, service_id, invite_id, auth_type):
         data = {
             "auth_type": auth_type,
         }
-        resp = self.post(url=f"/service/{service_id}/invite/{invite_id}", data=data)
+        resp = self.post(url=f"/service/{UUID_(service_id)}/invite/{UUID_(invite_id)}", data=data)
         return resp["data"]
 
     def get_invites_for_service(self, service_id):
-        return self.get(f"/service/{service_id}/invite")["data"]
+        return self.get(f"/service/{UUID_(service_id)}/invite")["data"]
 
     def get_invited_user(self, invited_user_id):
-        return self.get(f"/invite/service/{invited_user_id}")["data"]
+        return self.get(f"/invite/service/{UUID_(invited_user_id)}")["data"]
 
     def get_invited_user_for_service(self, service_id, invited_user_id):
-        return self.get(f"/service/{service_id}/invite/{invited_user_id}")["data"]
+        return self.get(f"/service/{UUID_(service_id)}/invite/{UUID_(invited_user_id)}")["data"]
 
     def get_count_of_invites_with_permission(self, service_id, permission):
         if permission not in all_ui_permissions:
@@ -65,13 +66,13 @@ class InviteApiClient(NotifyAdminAPIClient):
     def cancel_invited_user(self, service_id, invited_user_id):
         data = {"status": "cancelled"}
         data = _attach_current_user(data)
-        self.post(url=f"/service/{service_id}/invite/{invited_user_id}", data=data)
+        self.post(url=f"/service/{UUID_(service_id)}/invite/{UUID_(invited_user_id)}", data=data)
 
     @cache.delete("service-{service_id}")
     @cache.delete("user-{invited_user_id}")
     def accept_invite(self, service_id, invited_user_id):
         data = {"status": "accepted"}
-        self.post(url=f"/service/{service_id}/invite/{invited_user_id}", data=data)
+        self.post(url=f"/service/{UUID_(service_id)}/invite/{UUID_(invited_user_id)}", data=data)
 
 
 _invite_api_client_context_var: ContextVar[InviteApiClient | None] = ContextVar("invite_api_client")

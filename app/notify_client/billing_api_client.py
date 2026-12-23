@@ -6,18 +6,19 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient
+from app.utils.types import UUID_
 
 
 class BillingAPIClient(NotifyAdminAPIClient):
     def get_monthly_usage_for_service(self, service_id, year):
-        return self.get(f"/service/{service_id}/billing/monthly-usage", params={"year": year})
+        return self.get(f"/service/{UUID_(service_id)}/billing/monthly-usage", params={"year": year})
 
     def get_annual_usage_for_service(self, service_id, year=None):
-        return self.get(f"/service/{service_id}/billing/yearly-usage-summary", params={"year": year})
+        return self.get(f"/service/{UUID_(service_id)}/billing/yearly-usage-summary", params={"year": year})
 
     def get_free_sms_fragment_limit_for_year(self, service_id, year=None):
         result = self.get(
-            f"/service/{service_id}/billing/free-sms-fragment-limit", params={"financial_year_start": year}
+            f"/service/{UUID_(service_id)}/billing/free-sms-fragment-limit", params={"financial_year_start": year}
         )
         return result["free_sms_fragment_limit"]
 
@@ -27,7 +28,7 @@ class BillingAPIClient(NotifyAdminAPIClient):
         """
         data = {"free_sms_fragment_limit": free_sms_fragment_limit}
 
-        return self.post(url=f"/service/{service_id}/billing/free-sms-fragment-limit", data=data)
+        return self.post(url=f"/service/{UUID_(service_id)}/billing/free-sms-fragment-limit", data=data)
 
     def get_data_for_billing_report(self, start_date, end_date):
         return self.get(

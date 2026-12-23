@@ -6,16 +6,17 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient
+from app.utils.types import UUID_
 
 
 class ReportRequestClient(NotifyAdminAPIClient):
     def get_report_request(self, service_id, report_request_id):
-        report_request = self.get(url=f"/service/{service_id}/report-request/{report_request_id}")
+        report_request = self.get(url=f"/service/{UUID_(service_id)}/report-request/{UUID_(report_request_id)}")
 
         return report_request
 
     def create_report_request(self, service_id, report_type, data):
-        response = self.post(url=f"/service/{service_id}/report-request?report_type={report_type}", data=data)
+        response = self.post(url=f"/service/{UUID_(service_id)}/report-request?report_type={report_type}", data=data)
 
         return response["data"]["id"]
 

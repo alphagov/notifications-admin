@@ -8,6 +8,7 @@ from notifications_utils.local_vars import LazyLocalGetter
 from werkzeug.local import LocalProxy
 
 from app import memo_resetters
+from app.utils.types import UUID_
 
 
 class DocumentDownloadError(Exception):
@@ -42,7 +43,7 @@ class DocumentDownloadAPIClient:
         """
         This method runs file validation checks and an antivirus scan and also determines the file mimetype
         """
-        file_check_url = f"{self.base_url}/services/{service_id}/antivirus-and-mimetype-check"
+        file_check_url = f"{self.base_url}/services/{UUID_(service_id)}/antivirus-and-mimetype-check"
         headers = {
             "Authorization": f"Bearer {self.auth_token}",
             "Content-Type": "application/json",

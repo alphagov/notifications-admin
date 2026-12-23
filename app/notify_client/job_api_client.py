@@ -7,6 +7,7 @@ from werkzeug.local import LocalProxy
 from app import memo_resetters
 from app.extensions import redis_client
 from app.notify_client import NotifyAdminAPIClient, _attach_current_user, cache
+from app.utils.types import UUID_
 
 
 class JobApiClient(NotifyAdminAPIClient):
@@ -30,7 +31,7 @@ class JobApiClient(NotifyAdminAPIClient):
     FINISHED_JOB_STATUSES = {FINISHED_JOB_STATUS, FINISHED_ALL_NOTIFICATIONS_CREATED_JOB_STATUS}
 
     def get_job(self, service_id, job_id):
-        return self.get(url=f"/service/{service_id}/job/{job_id}", params={})
+        return self.get(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}", params={})
 
     def get_jobs(self, service_id, *, limit_days=None, contact_list_id=None, statuses=None, page=1):
         params = {"page": page}
@@ -41,13 +42,13 @@ class JobApiClient(NotifyAdminAPIClient):
         if contact_list_id is not None:
             params["contact_list_id"] = contact_list_id
 
-        return self.get(url=f"/service/{service_id}/job", params=params)
+        return self.get(url=f"/service/{UUID_(service_id)}/job", params=params)
 
     def get_uploads(self, service_id, limit_days=None, page=1):
         params = {"page": page}
         if limit_days is not None:
             params["limit_days"] = limit_days
-        return self.get(url=f"/service/{service_id}/upload", params=params)
+        return self.get(url=f"/service/{UUID_(service_id)}/upload", params=params)
 
     def has_sent_previously(self, service_id, template_id, template_version, original_file_name):
         return (template_id, template_version, original_file_name) in (
@@ -84,7 +85,7 @@ class JobApiClient(NotifyAdminAPIClient):
         )
 
     def get_scheduled_job_stats(self, service_id):
-        return self.get(url=f"/service/{service_id}/job/scheduled-job-stats")
+        return self.get(url=f"/service/{UUID_(service_id)}/job/scheduled-job-stats")
 
     @cache.set("has_jobs-{service_id}")
     def has_jobs(self, service_id):
@@ -100,7 +101,7 @@ class JobApiClient(NotifyAdminAPIClient):
             data.update({"contact_list_id": contact_list_id})
 
         data = _attach_current_user(data)
-        job = self.post(url=f"/service/{service_id}/job", data=data)
+        job = self.post(url=f"/service/{UUID_(service_id)}/job", data=data)
 
         redis_client.set(
             f"has_jobs-{service_id}",
@@ -112,11 +113,11 @@ class JobApiClient(NotifyAdminAPIClient):
 
     @cache.delete("has_jobs-{service_id}")
     def cancel_job(self, service_id, job_id):
-        return self.post(url=f"/service/{service_id}/job/{job_id}/cancel", data={})
+        return self.post(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}/cancel", data={})
 
     @cache.delete("has_jobs-{service_id}")
     def cancel_letter_job(self, service_id, job_id):
-        return self.post(url=f"/service/{service_id}/job/{job_id}/cancel-letter-job", data={})
+        return self.post(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}/cancel-letter-job", data={})
 
 
 _job_api_client_context_var: ContextVar[JobApiClient | None] = ContextVar("job_api_client")

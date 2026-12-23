@@ -6,6 +6,7 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class InboundNumberClient(NotifyAdminAPIClient):
@@ -16,7 +17,7 @@ class InboundNumberClient(NotifyAdminAPIClient):
         return self.get("/inbound-number")
 
     def get_inbound_sms_number_for_service(self, service_id):
-        return self.get(f"/inbound-number/service/{service_id}")
+        return self.get(f"/inbound-number/service/{UUID_(service_id)}")
 
     @cache.delete("service-{service_id}")
     @cache.delete_by_pattern("service-{service_id}-template-*")
@@ -26,7 +27,7 @@ class InboundNumberClient(NotifyAdminAPIClient):
         if inbound_number_id:
             data["inbound_number_id"] = inbound_number_id
 
-        return self.post(f"inbound-number/service/{service_id}", data=data)
+        return self.post(f"inbound-number/service/{UUID_(service_id)}", data=data)
 
 
 _inbound_number_client_context_var: ContextVar[InboundNumberClient | None] = ContextVar("inbound_number_client")

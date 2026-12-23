@@ -6,12 +6,13 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class LetterBrandingClient(NotifyAdminAPIClient):
     @cache.set("letter_branding-{branding_id}")
     def get_letter_branding(self, branding_id):
-        return self.get(url=f"/letter-branding/{branding_id}")
+        return self.get(url=f"/letter-branding/{UUID_(branding_id)}")
 
     @cache.set("letter_branding")
     def get_all_letter_branding(self):
@@ -38,16 +39,16 @@ class LetterBrandingClient(NotifyAdminAPIClient):
             "name": name,
             "updated_by_id": updated_by_id,
         }
-        return self.post(url=f"/letter-branding/{branding_id}", data=data)
+        return self.post(url=f"/letter-branding/{UUID_(branding_id)}", data=data)
 
     def get_orgs_and_services_associated_with_branding(self, branding_id):
-        return self.get(url=f"/letter-branding/{branding_id}/orgs_and_services")
+        return self.get(url=f"/letter-branding/{UUID_(branding_id)}/orgs_and_services")
 
     @cache.delete("letter_branding")
     @cache.delete("letter_branding-{branding_id}")
     @cache.delete_by_pattern("organisation-*-letter-branding-pool")
     def archive_letter_branding(self, branding_id):
-        return self.post(url=f"/letter-branding/{branding_id}/archive", data=None)
+        return self.post(url=f"/letter-branding/{UUID_(branding_id)}/archive", data=None)
 
 
 _letter_branding_client_context_var: ContextVar[LetterBrandingClient | None] = ContextVar("letter_branding_client")
