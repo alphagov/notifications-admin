@@ -139,6 +139,19 @@ def test_should_resend_verify_code_and_update_mobile_for_pending_user(
 
 
 @pytest.mark.parametrize(
+    "session_key",
+    (
+        "user_details",
+        pytest.param(
+            "registration_email",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="Users who have not verified their email should not be 2FAing",
+            ),
+        ),
+    ),
+)
+@pytest.mark.parametrize(
     "redirect_url",
     [
         None,
@@ -146,11 +159,16 @@ def test_should_resend_verify_code_and_update_mobile_for_pending_user(
     ],
 )
 def test_check_and_redirect_to_two_factor_if_user_active(
-    client_request, api_user_active, mock_get_user_by_email, mock_send_verify_code, redirect_url
+    client_request,
+    api_user_active,
+    mock_get_user_by_email,
+    mock_send_verify_code,
+    redirect_url,
+    session_key,
 ):
     client_request.logout()
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+        session[session_key] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
     client_request.get(
         "main.check_and_resend_verification_code",
         next=redirect_url,
@@ -159,6 +177,19 @@ def test_check_and_redirect_to_two_factor_if_user_active(
 
 
 @pytest.mark.parametrize(
+    "session_key",
+    (
+        "user_details",
+        pytest.param(
+            "registration_email",
+            marks=pytest.mark.xfail(
+                raises=AssertionError,
+                reason="Users who have not verified their email should not be 2FAing",
+            ),
+        ),
+    ),
+)
+@pytest.mark.parametrize(
     "redirect_url",
     [
         None,
@@ -166,13 +197,19 @@ def test_check_and_redirect_to_two_factor_if_user_active(
     ],
 )
 def test_check_and_redirect_to_verify_if_user_pending(
-    client_request, mocker, api_user_pending, mock_get_user_pending, mock_send_verify_code, redirect_url
+    client_request,
+    mocker,
+    api_user_pending,
+    mock_get_user_pending,
+    mock_send_verify_code,
+    redirect_url,
+    session_key,
 ):
     client_request.logout()
     mocker.patch("app.user_api_client.get_user_by_email", return_value=api_user_pending)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_pending["id"], "email": api_user_pending["email_address"]}
+        session[session_key] = {"id": api_user_pending["id"], "email": api_user_pending["email_address"]}
 
     client_request.get(
         "main.check_and_resend_verification_code",
@@ -201,6 +238,13 @@ def test_redirect_to_sign_in_if_not_logged_in(
 
 
 @pytest.mark.parametrize(
+    "session_key",
+    (
+        "user_details",
+        "registration_email",
+    ),
+)
+@pytest.mark.parametrize(
     "redirect_url",
     [
         None,
@@ -212,10 +256,11 @@ def test_should_render_correct_email_not_received_template_for_active_user(
     api_user_active,
     mock_get_user_by_email,
     redirect_url,
+    session_key,
 ):
     client_request.logout()
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+        session[session_key] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
 
     page = client_request.get("main.email_not_received", next=redirect_url)
 
@@ -230,6 +275,13 @@ def test_should_render_correct_email_not_received_template_for_active_user(
 
 
 @pytest.mark.parametrize(
+    "session_key",
+    (
+        "user_details",
+        "registration_email",
+    ),
+)
+@pytest.mark.parametrize(
     "redirect_url",
     [
         None,
@@ -241,10 +293,11 @@ def test_should_render_correct_email_not_received_template_for_email_auth(
     api_user_active,
     mock_get_user_by_email,
     redirect_url,
+    session_key,
 ):
     client_request.logout()
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+        session[session_key] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
 
     api_user_active["auth_type"] = "email_auth"
 
