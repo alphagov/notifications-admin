@@ -1,4 +1,4 @@
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import redirect, render_template, request, session, url_for
 
 from app import user_api_client
 from app.main import main
@@ -10,10 +10,9 @@ from app.utils.login import (
 
 
 @main.route("/resend-email-verification")
-@redirect_to_sign_in
 def resend_email_verification():
     if "registration_email" not in session:
-        abort(403)
+        return redirect(url_for("main.sign_in"))
     user = User.from_email_address(session["registration_email"]["email"])
     user.send_verify_email()
     return render_template("views/resend-email-verification.html", email=user.email_address)
@@ -22,9 +21,6 @@ def resend_email_verification():
 @main.route("/text-not-received", methods=["GET", "POST"])
 @redirect_to_sign_in
 def check_and_resend_text_code():
-    if "user_details" not in session:
-        return redirect("main.sign_in")
-
     user = User.from_email_address(session["user_details"]["email"])
     redirect_url = request.args.get("next")
 
@@ -44,8 +40,6 @@ def check_and_resend_text_code():
 @main.route("/send-new-code", methods=["GET"])
 @redirect_to_sign_in
 def check_and_resend_verification_code():
-    if "user_details" not in session:
-        return redirect("main.sign_in")
     user = User.from_email_address(session["user_details"]["email"])
     user.send_verify_code()
     redirect_url = request.args.get("next")
@@ -56,7 +50,6 @@ def check_and_resend_verification_code():
 
 
 @main.route("/email-not-received", methods=["GET"])
-@redirect_to_sign_in
 def email_not_received():
     email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
 
@@ -72,7 +65,6 @@ def email_not_received():
 
 
 @main.route("/send-new-email-token", methods=["GET"])
-@redirect_to_sign_in
 def resend_email_link():
     email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
 

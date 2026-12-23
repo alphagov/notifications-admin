@@ -117,8 +117,8 @@ def test_should_still_work_if_users_email_doesnt_match_known_org(
             [
                 "registration_email",
             ],
-            403,
-            lambda: None,
+            302,
+            partial(url_for, "main.sign_in"),
             False,
         ),
         (
