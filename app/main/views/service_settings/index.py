@@ -1010,7 +1010,7 @@ def service_edit_letter_contact(service_id, letter_contact_id):
     )
 
 
-@main.route("/services/<uuid:service_id>/service-settings/letter-contact/make-blank-default")
+@main.route("/services/<uuid:service_id>/service-settings/letter-contact/make-blank-default", methods=["POST"])
 @user_has_permissions("manage_service")
 def service_make_blank_default_letter_contact(service_id):
     current_service.remove_default_letter_contact_block()

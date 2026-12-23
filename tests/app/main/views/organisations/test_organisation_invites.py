@@ -129,7 +129,7 @@ def test_cancel_invited_org_user_cancels_user_invitations(
     mock_cancel = mocker.patch("app.org_invite_api_client.cancel_invited_user")
     mocker.patch("app.org_invite_api_client.get_invited_user_for_org", return_value=sample_org_invite)
 
-    page = client_request.get(
+    page = client_request.post(
         "main.cancel_invited_org_user",
         org_id=ORGANISATION_ID,
         invited_user_id=sample_org_invite["id"],

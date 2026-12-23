@@ -994,7 +994,7 @@ def test_manage_org_users_shows_correct_link_next_to_each_user(
         assert normalize_spaces(users[1].text) == "Test User 1 test@gov.uk Change details for Test User 1 test@gov.uk"
         assert normalize_spaces(users[2].text) == "Test User 2 testt@gov.uk Change details for Test User 2 testt@gov.uk"
 
-    assert users[0].a["href"] == url_for(
+    assert users[0].form["action"] == url_for(
         ".cancel_invited_org_user", org_id=ORGANISATION_ID, invited_user_id="73616d70-6c65-4f6f-b267-5f696e766974"
     )
     assert users[1].a["href"] == url_for(
