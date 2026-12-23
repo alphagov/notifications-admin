@@ -5930,15 +5930,30 @@ def test_select_organisation_shows_message_if_no_orgs(
     assert not page.select_one("main button")
 
 
+@pytest.mark.parametrize(
+    "service_is_trial,agreement_signed",
+    [
+        (False, True),
+        (True, False),
+        (True, True),
+    ],
+)
 def test_update_service_organisation(
     client_request,
     platform_admin_user,
     service_one,
-    mock_get_organisation,
+    organisation_one,
     mock_get_organisations,
     mock_update_service_organisation,
     mock_update_service,
+    service_is_trial,
+    agreement_signed,
+    mocker,
 ):
+    service_one["restricted"] = service_is_trial
+    organisation_one["agreement_signed"] = agreement_signed
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     client_request.login(platform_admin_user)
     client_request.post(
         ".link_service_to_organisation",
@@ -5947,6 +5962,38 @@ def test_update_service_organisation(
     )
     mock_update_service_organisation.assert_called_once_with(service_one["id"], "7aa5d4e9-4385-4488-a489-07812ba13384")
     mock_update_service.assert_called_once_with(service_one["id"], has_active_go_live_request=False)
+
+
+def test_update_service_organisation_shows_error_if_agreement_has_not_been_signed_for_live_service(
+    client_request,
+    platform_admin_user,
+    service_one,
+    organisation_one,
+    mock_get_organisations,
+    mock_update_service_organisation,
+    mock_update_service,
+    mocker,
+):
+    service_one["restricted"] = False
+
+    organisation_one["agreement_signed"] = False
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
+    client_request.login(platform_admin_user)
+    page = client_request.post(
+        ".link_service_to_organisation",
+        service_id=service_one["id"],
+        _data={"organisations": "7aa5d4e9-4385-4488-a489-07812ba13384"},
+        _follow_redirects=True,
+    )
+    assert normalize_spaces(page.select_one("h1").text) == "Link service to organisation"
+    assert (
+        normalize_spaces(page.select_one(".banner--dangerous").text)
+        == "You cannot assign services to organisation one until the agreement for it has been signed"
+    )
+
+    assert not mock_update_service_organisation.called
+    assert not mock_update_service.called
 
 
 def test_update_service_organisation_sets_daily_sms_limit_to_zero_for_trial_mode_gp(

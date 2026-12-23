@@ -497,6 +497,8 @@ class User(BaseUser, UserMixin):
             return False
         if not service.organisation_id:
             return False
+        if service.organisation.agreement_signed is False:
+            return False
         if self.platform_admin:
             return True
         return (

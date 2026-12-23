@@ -19,6 +19,7 @@ test_user_auth_combinations = (
     """
         user,
         organisation_can_approve_own_go_live_requests,
+        organisation_has_signed_the_agreement,
         service_has_active_go_live_request,
         service_is_active,
         expected_status,
@@ -34,6 +35,7 @@ test_user_auth_combinations = (
             True,
             True,
             True,
+            True,
             200,
         ),
         (
@@ -42,11 +44,13 @@ test_user_auth_combinations = (
             True,
             True,
             True,
+            True,
             200,
         ),
         (
             # User who is a not an organisation team member can’t approve go live requests
             create_user(id=sample_uuid()),
+            True,
             True,
             True,
             True,
@@ -62,6 +66,20 @@ test_user_auth_combinations = (
             False,
             True,
             True,
+            True,
+            403,
+        ),
+        (
+            # If the organisation hasn’t signed the agreement then the user is blocked
+            create_user(
+                id=sample_uuid(),
+                organisations=[ORGANISATION_ID],
+                organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
+            ),
+            True,
+            False,
+            True,
+            True,
             403,
         ),
         (
@@ -72,6 +90,7 @@ test_user_auth_combinations = (
                 organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
             ),
             True,
+            True,
             False,
             True,
             403,
@@ -80,6 +99,7 @@ test_user_auth_combinations = (
             # If the user doesn't have the "can make services live" permission then the user is blocked
             create_user(id=sample_uuid(), organisations=[ORGANISATION_ID], organisation_permissions={}),
             True,
+            True,
             False,
             True,
             403,
@@ -87,6 +107,7 @@ test_user_auth_combinations = (
         (
             # If the service is not active then the user is blocked
             create_user(id=sample_uuid(), platform_admin=True),
+            True,
             True,
             True,
             False,
@@ -103,12 +124,14 @@ def test_get_org_member_make_service_live_start(
     organisation_one,
     user,
     organisation_can_approve_own_go_live_requests,
+    organisation_has_signed_the_agreement,
     service_has_active_go_live_request,
     service_is_active,
     expected_status,
     mocker,
 ):
     organisation_one["can_approve_own_go_live_requests"] = organisation_can_approve_own_go_live_requests
+    organisation_one["agreement_signed"] = organisation_has_signed_the_agreement
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
@@ -185,12 +208,14 @@ def test_get_org_member_make_service_live_service_name(
     organisation_one,
     user,
     organisation_can_approve_own_go_live_requests,
+    organisation_has_signed_the_agreement,
     service_has_active_go_live_request,
     service_is_active,
     expected_status,
     mocker,
 ):
     organisation_one["can_approve_own_go_live_requests"] = organisation_can_approve_own_go_live_requests
+    organisation_one["agreement_signed"] = organisation_has_signed_the_agreement
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
@@ -228,6 +253,7 @@ def test_post_org_member_make_service_live_service_name_error_summary(
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
@@ -331,6 +357,7 @@ def test_post_org_member_make_service_live_service_name(
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
     mock_notify = mocker.patch("app.organisations_client.notify_org_member_about_next_steps_of_go_live_request")
@@ -359,13 +386,14 @@ def test_get_org_member_make_service_live_unique_service(
     organisation_one,
     user,
     organisation_can_approve_own_go_live_requests,
+    organisation_has_signed_the_agreement,
     service_has_active_go_live_request,
     service_is_active,
     expected_status,
     mocker,
 ):
     organisation_one["can_approve_own_go_live_requests"] = organisation_can_approve_own_go_live_requests
-
+    organisation_one["agreement_signed"] = organisation_has_signed_the_agreement
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
     service_one["has_active_go_live_request"] = service_has_active_go_live_request
@@ -413,6 +441,7 @@ def test_get_org_member_make_service_live_unique_service_displays_estimated_volu
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
     service_one["has_active_go_live_request"] = True
@@ -443,6 +472,7 @@ def test_post_org_member_make_service_live_unique_service_error_summary(
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
@@ -499,7 +529,7 @@ def test_post_org_member_make_service_live_unique_service(
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
-
+    organisation_one["agreement_signed"] = True
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
     service_one["has_active_go_live_request"] = True
@@ -534,6 +564,7 @@ def test_get_org_member_make_service_live_contact_user(
     organisation_one,
     user,
     organisation_can_approve_own_go_live_requests,
+    organisation_has_signed_the_agreement,
     service_has_active_go_live_request,
     service_is_active,
     expected_status,
@@ -542,7 +573,7 @@ def test_get_org_member_make_service_live_contact_user(
     mocker,
 ):
     organisation_one["can_approve_own_go_live_requests"] = organisation_can_approve_own_go_live_requests
-
+    organisation_one["agreement_signed"] = organisation_has_signed_the_agreement
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
     service_one["has_active_go_live_request"] = service_has_active_go_live_request
@@ -573,13 +604,14 @@ def test_get_org_member_make_service_live_decision(
     organisation_one,
     user,
     organisation_can_approve_own_go_live_requests,
+    organisation_has_signed_the_agreement,
     service_has_active_go_live_request,
     service_is_active,
     expected_status,
     mocker,
 ):
     organisation_one["can_approve_own_go_live_requests"] = organisation_can_approve_own_go_live_requests
-
+    organisation_one["agreement_signed"] = organisation_has_signed_the_agreement
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
     service_one["has_active_go_live_request"] = service_has_active_go_live_request
@@ -628,6 +660,7 @@ def test_post_org_member_make_service_live_decision_error_summary(
         organisation_permissions={ORGANISATION_ID: [PERMISSION_CAN_MAKE_SERVICES_LIVE]},
     )
     organisation_one["can_approve_own_go_live_requests"] = True
+    organisation_one["agreement_signed"] = True
 
     mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
 
@@ -687,7 +720,7 @@ def test_post_org_member_make_service_live_decision(
     client_request,
     platform_admin_user,
     service_one,
-    mock_get_organisation,
+    organisation_one,
     mock_update_service,
     query_args,
     post_data,
@@ -695,6 +728,9 @@ def test_post_org_member_make_service_live_decision(
     should_notify,
     mocker,
 ):
+    organisation_one["agreement_signed"] = True
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     service_one["has_active_go_live_request"] = True
     service_one["organisation"] = ORGANISATION_ID
     service_one["permissions"] = ["sms", "email", "letter"]
@@ -728,7 +764,7 @@ def test_post_org_member_make_service_live_decision(
                 service_id=service_one["id"],
                 service_member_name="Platform admin user",
                 service_name="service one",
-                organisation_name="Test organisation",
+                organisation_name="organisation one",
                 rejection_reason="It's a stinker",
                 organisation_team_member_name="Platform admin user",
                 organisation_team_member_email="platform@admin.gov.uk",
@@ -782,7 +818,7 @@ def test_post_org_member_make_service_live_turns_permission_off_if_no_expected_v
     client_request,
     platform_admin_user,
     service_one,
-    mock_get_organisation,
+    organisation_one,
     mock_update_service,
     email_volume,
     sms_volume,
@@ -790,6 +826,9 @@ def test_post_org_member_make_service_live_turns_permission_off_if_no_expected_v
     final_permissions,
     mocker,
 ):
+    organisation_one["agreement_signed"] = True
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     service_one["has_active_go_live_request"] = True
     service_one["organisation"] = ORGANISATION_ID
     service_one["permissions"] = ["sms", "email", "letter"]
@@ -842,13 +881,16 @@ def test_post_org_member_make_service_live_does_not_turn_permissions_off_if_expe
     client_request,
     platform_admin_user,
     service_one,
-    mock_get_organisation,
+    organisation_one,
     mock_update_service,
     email_volume,
     sms_volume,
     template_types,
     mocker,
 ):
+    organisation_one["agreement_signed"] = True
+    mocker.patch("app.organisations_client.get_organisation", return_value=organisation_one)
+
     service_one["has_active_go_live_request"] = True
     service_one["organisation"] = ORGANISATION_ID
     service_one["permissions"] = ["sms", "email", "letter"]
