@@ -74,9 +74,9 @@ def api_keys(service_id):
 def create_api_key(service_id):
     form = CreateKeyForm(current_service.api_keys)
     form.key_type.choices = [
-        (APIKey.TYPE_NORMAL, "Live – sends to anyone"),
-        (APIKey.TYPE_TEAM, "Team and guest list – limits who you can send to"),
-        (APIKey.TYPE_TEST, "Test – pretends to send messages"),
+        (APIKey.Type.normal, "Live – sends to anyone"),
+        (APIKey.Type.team, "Team and guest list – limits who you can send to"),
+        (APIKey.Type.test, "Test – pretends to send messages"),
     ]
     # preserve order of items extended by starting with empty dicts
     form.key_type.param_extensions = {"items": [{}, {}]}
@@ -93,7 +93,7 @@ def create_api_key(service_id):
     if current_service.has_permission("letter"):
         form.key_type.param_extensions["items"][1]["hint"] = {"text": "Cannot be used to send letters"}
     if form.validate_on_submit():
-        if current_service.trial_mode and form.key_type.data == APIKey.TYPE_NORMAL:
+        if current_service.trial_mode and form.key_type.data == APIKey.Type.normal:
             abort(400)
         secret = APIKey.create(
             service_id=service_id,
