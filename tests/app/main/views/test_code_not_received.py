@@ -4,16 +4,39 @@ from flask import url_for
 from tests.conftest import SERVICE_ONE_ID
 
 
+@pytest.mark.parametrize(
+    "session_keys_to_update",
+    (
+        [
+            "user_details",
+            "registration_email",
+        ],
+        [
+            "user_details",
+        ],
+        pytest.param(
+            [
+                "registration_email",
+            ],
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+        pytest.param(
+            [],
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+    ),
+)
 def test_should_render_email_verification_resend_show_email_address_and_resend_verify_email(
     client_request,
     api_user_active,
     mock_get_user_by_email,
     mock_send_verify_email,
+    session_keys_to_update,
 ):
     client_request.logout()
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
-        session["registration_email"] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+        for key in session_keys_to_update:
+            session[key] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
     page = client_request.get("main.resend_email_verification")
 
     assert page.select_one("h1").string == "Check your inbox"
