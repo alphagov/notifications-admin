@@ -423,15 +423,39 @@ def test_org_user_registration(
     mock_get_invited_org_user_by_id.assert_called_once_with(sample_org_invite["id"])
 
 
+@pytest.mark.parametrize(
+    "session_keys_to_update",
+    (
+        [
+            "user_details",
+            "registration_email",
+        ],
+        [
+            "user_details",
+        ],
+        pytest.param(
+            [
+                "registration_email",
+            ],
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+        pytest.param(
+            [],
+            marks=pytest.mark.xfail(raises=AssertionError),
+        ),
+    ),
+)
 def test_verified_org_user_redirects_to_dashboard(
     client_request,
     sample_org_invite,
+    session_keys_to_update,
 ):
     client_request.logout()
     invited_org_user = InvitedOrgUser(sample_org_invite)
     with client_request.session_transaction() as session:
         session["expiry_date"] = str(datetime.now(UTC) + timedelta(hours=1))
-        session["user_details"] = {"email": invited_org_user.email_address, "id": invited_org_user.id}
+        for key in session_keys_to_update:
+            session[key] = {"email": invited_org_user.email_address, "id": invited_org_user.id}
         session["organisation_id"] = invited_org_user.organisation
 
     client_request.post(
