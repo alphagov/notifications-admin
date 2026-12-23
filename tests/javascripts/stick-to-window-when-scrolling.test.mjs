@@ -813,7 +813,7 @@ describe("Stick to top/bottom of window when scrolling", () => {
       document.body.innerHTML = `
         <main role="main" class="govuk-grid-column-three-quarters column-main">
           <a class="govuk-back-link" href="">Back</a>
-          <h1 class="heading-large js-header">
+          <h1 class="govuk-heading-l js-header">
             Preview of ‘Content email’
           </h1>
           <div class="wrapper">

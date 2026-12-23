@@ -35,6 +35,7 @@
 
     h1 {
       @include govuk-font(48, $weight: bold);
+      color: govuk-functional-colour(inverse-text);
       margin: 20px 0 govuk-spacing(6) 0;
     }
 

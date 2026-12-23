@@ -28,7 +28,7 @@
         {% block containerStart %}
           {% block backLink %}{% endblock %}
         {% endblock %}
-        <main class="govuk-main-wrapper govuk-main-wrapper--small column-main {{ mainClasses }}" id="main-content" role="main">
+        <main class="govuk-main-wrapper govuk-main-wrapper--small {{ mainClasses }}" id="main-content" role="main">
         {% block content %}
           {% include 'flash_messages.html' %}
           {% block errorSummary %}

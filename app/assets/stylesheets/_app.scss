@@ -1,26 +1,5 @@
 @use 'govuk/helpers' as *;
 
-// TODO: remove this when templates get updated and 
-// .column-main removed
-
-.column-main {
-
-  .heading-large,
-  > .heading-medium {
-    margin: govuk-spacing(3) 0 govuk-spacing(4) 0;
-    overflow-wrap: break-word;
-
-    &.top-gutter-0 {
-      margin-top: 0;
-    }
-  }
-
-  .govuk-fieldset__legend--l .govuk-fieldset__heading {
-    margin-top: govuk-spacing(3);
-  }
-
-}
-
 .highlight {
   font-family: monospace;
   overflow-x: scroll;
@@ -43,11 +22,6 @@
 td {
   vertical-align: top;
 }
-
-.heading-medium {
-  margin-top: govuk-spacing(6);
-}
-
 
 .hint {
   color: govuk-functional-colour(secondary-text);
