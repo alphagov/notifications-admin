@@ -64,9 +64,9 @@ def name_service():
     if default_organisation_type == "nhs":
         form = CreateNhsServiceForm()
         default_organisation_type = None
-    elif default_organisation_type == "nhs_notify":
+    elif default_organisation_type == Organisation.Type.nhs_notify:
         form = CreateNhsNotifyServiceForm(organisation_type=default_organisation_type)
-        form.organisation_type.data = "nhs_notify"
+        form.organisation_type.data = Organisation.Type.nhs_notify
     else:
         form = CreateServiceForm(organisation_type=default_organisation_type)
 
