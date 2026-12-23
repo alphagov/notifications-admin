@@ -1,4 +1,4 @@
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import redirect, render_template, request, session, url_for
 
 from app import user_api_client
 from app.main import main
@@ -10,10 +10,9 @@ from app.utils.login import (
 
 
 @main.route("/resend-email-verification")
-@redirect_to_sign_in
 def resend_email_verification():
     if "registration_email" not in session:
-        abort(403)
+        return redirect(url_for("main.sign_in"))
     user = User.from_email_address(session["registration_email"]["email"])
     user.send_verify_email()
     return render_template("views/resend-email-verification.html", email=user.email_address)

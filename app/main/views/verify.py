@@ -14,12 +14,6 @@ from app.utils.login import redirect_to_sign_in
 @main.route("/verify", methods=["GET", "POST"])
 @redirect_to_sign_in
 def verify():
-    if "user_details" not in session:
-        # @redirect_to_sign_in checks for presence of "user_details" or "registration_email",
-        # we require "user_details" at this point because that proves the user has verified
-        # their email address
-        abort(403)
-
     user_id = session["user_details"]["id"]
 
     def _check_code(code):
