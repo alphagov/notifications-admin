@@ -431,6 +431,7 @@ def test_verified_org_user_redirects_to_dashboard(
     invited_org_user = InvitedOrgUser(sample_org_invite)
     with client_request.session_transaction() as session:
         session["expiry_date"] = str(datetime.now(UTC) + timedelta(hours=1))
+        session["registration_email"] = {"email": invited_org_user.email_address, "id": invited_org_user.id}
         session["user_details"] = {"email": invited_org_user.email_address, "id": invited_org_user.id}
         session["organisation_id"] = invited_org_user.organisation
 

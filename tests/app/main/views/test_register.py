@@ -206,6 +206,7 @@ def test_should_add_user_details_to_session(
     )
     with client_request.session_transaction() as session:
         assert session["user_details"]["email"] == email_address
+        assert session["registration_email"]["email"] == email_address
 
 
 def test_should_return_200_if_password_is_on_list_of_commonly_used_passwords(
