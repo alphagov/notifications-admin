@@ -1,10 +1,11 @@
 from unittest.mock import ANY
+from uuid import UUID, uuid4
 
 import pytest
 from flask import url_for
 
 from app.models.user import User
-from tests.conftest import normalize_spaces
+from tests.conftest import create_user, normalize_spaces
 
 
 def test_render_register_returns_template_with_form(
@@ -205,7 +206,7 @@ def test_should_add_user_details_to_session(
         },
     )
     with client_request.session_transaction() as session:
-        assert session["user_details"]["email"] == email_address
+        assert "user_details" not in session
         assert session["registration_email"]["email"] == email_address
 
 
@@ -536,9 +537,16 @@ def test_register_from_invite_form_doesnt_show_mobile_number_field_if_email_auth
     assert page.select_one("input[name=mobile_number]") is None
 
 
-def test_registration_continue_page(client_request, fake_uuid):
+@pytest.mark.parametrize(
+    "session_key",
+    (
+        "registration_email",
+        pytest.param("user_details", marks=pytest.mark.xfail(raises=AssertionError)),
+    ),
+)
+def test_registration_continue_page(client_request, fake_uuid, session_key):
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email": "user@gov.uk", "id": fake_uuid}
+        session[session_key] = {"email": "user@gov.uk", "id": fake_uuid}
 
     page = client_request.get("main.registration_continue")
 
@@ -548,3 +556,43 @@ def test_registration_continue_page(client_request, fake_uuid):
 
 def test_registration_continue_without_user_details_in_session_redirects(client_request):
     client_request.get("main.registration_continue", _expected_redirect=url_for("main.show_accounts_or_dashboard"))
+
+
+def test_registration_cannont_bypass_email_confirmation(
+    client_request,
+    mock_send_verify_code,
+    mock_register_user,
+    mock_get_user_by_email_not_found,
+    mock_email_is_not_already_in_use,
+    mock_send_verify_email,
+    mocker,
+):
+    client_request.logout()
+    user_data = {
+        "name": "Notify",
+        "email_address": "notfound@example.gov.uk",
+        "mobile_number": "+4407700900460",
+        "password": "my hard to guess password",
+        "auth_type": "sms_auth",
+    }
+
+    user_id = str(uuid4())
+    pending_user = User(create_user(id=user_id, state="pending"))
+
+    mocker.patch(
+        "app.models.user.User.from_email_address_or_none",
+        side_effect=[None, pending_user],
+    )
+
+    mocker.patch(
+        "app.models.user.User.from_email_address",
+        side_effect=[pending_user],
+    )
+
+    client_request.post("main.register", _data=user_data, _expected_redirect=url_for("main.registration_continue"))
+
+    with client_request.session_transaction() as s:
+        assert "user_details" not in s.keys()
+        assert s["registration_email"]["email"] == "notfound@example.gov.uk"
+        # we mock out the uuid itself so we just want to check that one is set for the correct email
+        assert isinstance(UUID(s["registration_email"]["id"]), UUID)

@@ -10,9 +10,10 @@ from app.utils.login import (
 
 
 @main.route("/resend-email-verification")
-@redirect_to_sign_in
 def resend_email_verification():
-    user = User.from_email_address(session["user_details"]["email"])
+    if "registration_email" not in session:
+        return redirect(url_for("main.sign_in"))
+    user = User.from_email_address(session["registration_email"]["email"])
     user.send_verify_email()
     return render_template("views/resend-email-verification.html", email=user.email_address)
 
@@ -49,10 +50,14 @@ def check_and_resend_verification_code():
 
 
 @main.route("/email-not-received", methods=["GET"])
-@redirect_to_sign_in
 def email_not_received():
+    email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
+
+    if not email_address:
+        return redirect(url_for("main.sign_in"))
+
     # user login from two-factor-sms refactor does not need to see the two-factor-sms details on page
-    user = User.from_email_address(session["user_details"]["email"])
+    user = User.from_email_address(email_address)
     login_via_sms = user.sms_auth
 
     redirect_url = request.args.get("next")
@@ -60,8 +65,12 @@ def email_not_received():
 
 
 @main.route("/send-new-email-token", methods=["GET"])
-@redirect_to_sign_in
 def resend_email_link():
-    user_api_client.send_verify_code(session["user_details"]["id"], "email", None)
+    email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
+
+    if not email_address:
+        return redirect(url_for("main.sign_in"))
+
+    user_api_client.send_verify_code(email_address, "email", None)
     session.pop("user_details")
     return redirect(url_for("main.two_factor_email_sent", email_resent=True))

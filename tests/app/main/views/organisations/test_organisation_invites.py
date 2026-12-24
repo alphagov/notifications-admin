@@ -428,7 +428,7 @@ def test_org_user_registration(
     (
         [
             "user_details",
-            "registration_email",
+            "registration_email",  # ignored
         ],
         [
             "user_details",
