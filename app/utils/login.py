@@ -6,15 +6,30 @@ from flask import current_app, flash, redirect, request, session, url_for
 from app.models.user import User
 
 
-def redirect_to_sign_in(f):
-    @wraps(f)
-    def wrapped(*args, **kwargs):
-        if "user_details" not in session:
-            return redirect(url_for("main.sign_in"))
-        else:
-            return f(*args, **kwargs)
+def get_user_id_and_email_address_from_session_keys(*, only_confirmed_email: bool):
 
-    return wrapped
+    keys = {"user_details"}
+
+    if not only_confirmed_email:
+        keys |= {"registration_email"}
+
+    def _get_user_id_and_email_address_from_session_keys(f):
+        @wraps(f)
+        def wrapped(*args, **kwargs):
+            for key in keys:
+                if key in session:
+                    return f(
+                        *args,
+                        **kwargs,
+                        user_id=session[key]["id"],
+                        email_address=session[key]["email"],
+                    )
+
+            return redirect(url_for("main.sign_in"))
+
+        return wrapped
+
+    return _get_user_id_and_email_address_from_session_keys
 
 
 def log_in_user(user_id):
