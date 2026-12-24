@@ -23,7 +23,7 @@ def test_should_return_verify_template(
     # TODO this lives here until we work out how to
     # reassign the session after it is lost mid register process
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        session["user_details"] = {"email": api_user_active["email_address"], "id": api_user_active["id"]}
     page = client_request.get("main.verify")
 
     assert page.select_one("h1").text == "Check your phone"
@@ -55,7 +55,7 @@ def test_should_redirect_to_add_service_when_sms_code_is_correct(
     )
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        session["user_details"] = {"email": api_user_active["email_address"], "id": api_user_active["id"]}
         # user's only just created their account so no session in the cookie
         session.pop("current_session_id", None)
 
@@ -82,7 +82,7 @@ def test_should_still_work_if_users_email_doesnt_match_known_org(
     mocker.patch("app.organisations_client.get_organisation_by_domain", return_value=None)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        session["user_details"] = {"email": api_user_active["email_address"], "id": api_user_active["id"]}
         # user's only just created their account so no session in the cookie
         session.pop("current_session_id", None)
 
@@ -145,7 +145,7 @@ def test_should_activate_user_after_verify(
     mocker.patch("app.user_api_client.get_user", return_value=api_user_pending)
     with client_request.session_transaction() as session:
         for key in session_keys_to_populate:
-            session[key] = {"email_address": api_user_pending["email_address"], "id": api_user_pending["id"]}
+            session[key] = {"email": api_user_pending["email_address"], "id": api_user_pending["id"]}
     client_request.post(
         "main.verify",
         _data={"sms_code": "12345"},
@@ -166,7 +166,7 @@ def test_verify_clears_old_session_data_on_login(
     mocker.patch("app.user_api_client.get_user", return_value=api_user_active)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        session["user_details"] = {"email": api_user_active["email_address"], "id": api_user_active["id"]}
         session["csrf_token"] = "old-csrf-token"
 
     client_request.post(
@@ -187,7 +187,7 @@ def test_should_return_200_when_sms_code_is_wrong(
 ):
     with client_request.session_transaction() as session:
         session["user_details"] = {
-            "email_address": api_user_active["email_address"],
+            "email": api_user_active["email_address"],
             "id": api_user_active["id"],
         }
 

@@ -34,7 +34,7 @@ def _set_up_webauthn_session(user_id, client):
     in the session).
     """
     with client.session_transaction() as session:
-        session["user_details"] = {"id": user_id}
+        session["user_details"] = {"email": "test@example.gov.uk", "id": user_id}
         session["webauthn_authentication_state"] = {
             "challenge": "e-g-nXaRxMagEiqTJSyD82RsEc5if_6jyfJDy8bNKlw",
             "user_verification": None,
@@ -216,7 +216,7 @@ def test_begin_authentication_forbidden_for_users_without_webauthn(client_reques
     mocker.patch("app.user_api_client.get_user", return_value=platform_admin_user)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": "1"}
+        session["user_details"] = {"email": platform_admin_user["email_address"], "id": "1"}
 
     client_request.get(
         "main.webauthn_begin_authentication",
@@ -233,7 +233,7 @@ def test_begin_authentication_returns_encoded_options(
     client_request.login(platform_admin_user)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": platform_admin_user["id"]}
+        session["user_details"] = {"email": platform_admin_user["email_address"], "id": platform_admin_user["id"]}
 
     get_creds_mock = mocker.patch(
         "app.models.webauthn_credential.WebAuthnCredentials._get_items", return_value=[webauthn_credential]
@@ -257,7 +257,7 @@ def test_begin_authentication_stores_state_in_session(
     client_request.login(platform_admin_user)
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": platform_admin_user["id"]}
+        session["user_details"] = {"email": platform_admin_user["email_address"], "id": platform_admin_user["id"]}
 
     mocker.patch("app.models.webauthn_credential.WebAuthnCredentials._get_items", return_value=[webauthn_credential])
     client_request.get_response("main.webauthn_begin_authentication")
