@@ -4,7 +4,6 @@ from flask import (
     redirect,
     render_template,
     request,
-    session,
     url_for,
 )
 from itsdangerous import SignatureExpired
@@ -16,9 +15,9 @@ from app.main.forms import TwoFactorForm
 from app.models.token import Token
 from app.models.user import User
 from app.utils.login import (
+    get_user_id_and_email_address_from_session_keys,
     log_in_user,
     redirect_if_logged_in,
-    redirect_to_sign_in,
 )
 
 
@@ -61,13 +60,12 @@ def two_factor_email(token):
 
 
 @main.route("/two-factor-sms", methods=["GET", "POST"])
-@redirect_to_sign_in
-def two_factor_sms():
-    user_id = session["user_details"]["id"]
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def two_factor_sms(user_id, email_address):
     user = User.from_id(user_id)
 
     def _check_code(code):
-        return user_api_client.check_verify_code(user_id, code, "sms")
+        return user_api_client.check_verify_code(user.id, code, "sms")
 
     form = TwoFactorForm(_check_code)
     redirect_url = request.args.get("next")
@@ -88,9 +86,8 @@ def two_factor_sms():
 
 
 @main.route("/two-factor-webauthn", methods=["GET"])
-@redirect_to_sign_in
-def two_factor_webauthn():
-    user_id = session["user_details"]["id"]
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def two_factor_webauthn(user_id, email_address):
     user = User.from_id(user_id)
 
     if not user.webauthn_auth:

@@ -8,13 +8,12 @@ from app.main import main
 from app.main.forms import TwoFactorForm
 from app.models.token import Token
 from app.models.user import InvitedOrgUser, InvitedUser, User
-from app.utils.login import redirect_to_sign_in
+from app.utils.login import get_user_id_and_email_address_from_session_keys
 
 
 @main.route("/verify", methods=["GET", "POST"])
-@redirect_to_sign_in
-def verify():
-    user_id = session["user_details"]["id"]
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def verify(user_id, email_address):
 
     def _check_code(code):
         return user_api_client.check_verify_code(user_id, code, "sms")

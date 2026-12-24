@@ -15,7 +15,7 @@ from app.main import main
 from app.models.user import User
 from app.models.webauthn_credential import RegistrationError, WebAuthnCredential
 from app.notify_client.user_api_client import user_api_client
-from app.utils.login import log_in_user, redirect_to_sign_in
+from app.utils.login import get_user_id_and_email_address_from_session_keys, log_in_user
 from app.utils.user import user_is_logged_in
 
 
@@ -74,8 +74,8 @@ def webauthn_complete_register():
 
 
 @main.route("/webauthn/authenticate", methods=["GET"])
-@redirect_to_sign_in
-def webauthn_begin_authentication():
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def webauthn_begin_authentication(user_id, email_address):
     """
     Initiate the authentication flow. This is called after the user clicks the "Check security key" button.
 
@@ -86,7 +86,7 @@ def webauthn_begin_authentication():
     the challenge is correct in webauthn_complete_authentication
     """
     # get user from session
-    user_to_login = User.from_id(session["user_details"]["id"])
+    user_to_login = User.from_id(user_id)
 
     if not user_to_login.webauthn_auth:
         abort(403)
@@ -102,8 +102,8 @@ def webauthn_begin_authentication():
 
 
 @main.route("/webauthn/authenticate", methods=["POST"])
-@redirect_to_sign_in
-def webauthn_complete_authentication():
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def webauthn_complete_authentication(user_id, email_address):
     """
     Complete the authentication flow. This is called after the user taps on their security key.
 
@@ -111,7 +111,6 @@ def webauthn_complete_authentication():
     that user.
     2. If succesful, log the user in, setting up the session etc. Then return the URL they should be redirected to.
     """
-    user_id = session["user_details"]["id"]
     user_to_login = User.from_id(user_id)
 
     webauthn_credential_used_for_login = _verify_webauthn_authentication(user_to_login)

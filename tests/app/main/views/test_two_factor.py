@@ -369,7 +369,7 @@ def test_two_factor_sms_should_activate_pending_user(
     mocker.patch("app.user_api_client.get_user", return_value=api_user_pending)
     mocker.patch("app.service_api_client.get_services", return_value={"data": []})
     with client_request.session_transaction() as session:
-        session["user_details"] = {"id": api_user_pending["id"], "email_address": api_user_pending["email_address"]}
+        session["user_details"] = {"id": api_user_pending["id"], "email": api_user_pending["email_address"]}
     client_request.post("main.two_factor_sms", _data={"sms_code": "12345"})
 
     assert mock_activate_user.called

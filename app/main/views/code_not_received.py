@@ -5,7 +5,7 @@ from app.main import main
 from app.main.forms import TextNotReceivedForm
 from app.models.user import User
 from app.utils.login import (
-    redirect_to_sign_in,
+    get_user_id_and_email_address_from_session_keys,
 )
 
 
@@ -19,9 +19,9 @@ def resend_email_verification():
 
 
 @main.route("/text-not-received", methods=["GET", "POST"])
-@redirect_to_sign_in
-def check_and_resend_text_code():
-    user = User.from_email_address(session["user_details"]["email"])
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def check_and_resend_text_code(user_id, email_address):
+    user = User.from_email_address(email_address)
     redirect_url = request.args.get("next")
 
     if user.state == "active":
@@ -38,9 +38,9 @@ def check_and_resend_text_code():
 
 
 @main.route("/send-new-code", methods=["GET"])
-@redirect_to_sign_in
-def check_and_resend_verification_code():
-    user = User.from_email_address(session["user_details"]["email"])
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=True)
+def check_and_resend_verification_code(user_id, email_address):
+    user = User.from_email_address(email_address)
     user.send_verify_code()
     redirect_url = request.args.get("next")
     if user.state == "pending":
@@ -50,12 +50,8 @@ def check_and_resend_verification_code():
 
 
 @main.route("/email-not-received", methods=["GET"])
-def email_not_received():
-    email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
-
-    if not email_address:
-        return redirect(url_for("main.sign_in"))
-
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=False)
+def email_not_received(user_id, email_address):
     # user login from two-factor-sms refactor does not need to see the two-factor-sms details on page
     user = User.from_email_address(email_address)
     login_via_sms = user.sms_auth
@@ -65,12 +61,8 @@ def email_not_received():
 
 
 @main.route("/send-new-email-token", methods=["GET"])
-def resend_email_link():
-    email_address = session.get("user_details", {}).get("email") or session.get("registration_email", {}).get("email")
-
-    if not email_address:
-        return redirect(url_for("main.sign_in"))
-
+@get_user_id_and_email_address_from_session_keys(only_confirmed_email=False)
+def resend_email_link(user_id, email_address):
     user_api_client.send_verify_code(email_address, "email", None)
     session.pop("user_details")
     return redirect(url_for("main.two_factor_email_sent", email_resent=True))
