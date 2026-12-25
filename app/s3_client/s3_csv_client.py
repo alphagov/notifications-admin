@@ -7,14 +7,13 @@ from notifications_utils.greenlet import RequestHandlingTimeout
 from notifications_utils.s3 import s3upload as utils_s3upload
 
 from app.s3_client import get_s3_object
+from app.utils.types import UUID_
 
-FILE_LOCATION_STRUCTURE = "service-{}-notify/{}.csv"
 
-
-def get_csv_location(service_id, upload_id, bucket=None):
+def get_csv_location(service_id, upload_id, bucket=None) -> tuple[str, str]:
     return (
         bucket or current_app.config["S3_BUCKET_CSV_UPLOAD"],
-        FILE_LOCATION_STRUCTURE.format(service_id, upload_id),
+        f"service-{UUID_(service_id)}-notify/{UUID_(upload_id)}.csv",
     )
 
 
