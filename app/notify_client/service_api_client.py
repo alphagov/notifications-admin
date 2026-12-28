@@ -1,5 +1,6 @@
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from urllib.parse import quote_plus
 
 from flask import current_app
 from notifications_utils.clients.redis import daily_limit_cache_key
@@ -458,12 +459,12 @@ class ServiceAPIClient(NotifyAdminAPIClient):
     @cache.delete("service-{service_id}")
     def delete_service_callback_api(self, service_id, callback_api_id, callback_type):
         return self.delete(
-            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={callback_type}"
+            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={quote_plus(callback_type)}"
         )
 
     def get_service_callback_api(self, service_id, callback_api_id, callback_type):
         return self.get(
-            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={callback_type}"
+            f"/service/{UUID_(service_id)}/callback-api/{UUID_(callback_api_id)}?callback_type={quote_plus(callback_type)}"
         )["data"]
 
     @cache.set("service-{service_id}-data-retention")
@@ -494,7 +495,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         return self.get(f"service/{UUID_(service_id)}/returned-letter-summary")
 
     def get_returned_letters(self, service_id, reported_at):
-        return self.get(f"service/{UUID_(service_id)}/returned-letters?reported_at={reported_at}")
+        return self.get(f"service/{UUID_(service_id)}/returned-letters?reported_at={quote_plus(reported_at)}")
 
     def get_notification_count(self, service_id, notification_type) -> int:
         # if cache is not set return 0
