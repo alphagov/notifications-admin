@@ -17,7 +17,7 @@ class UploadApiClient(NotifyAdminAPIClient):
         letter_print_day,
         page=1,
     ):
-        return self.get(url=f"/service/{UUID_(service_id)}/upload/uploaded-letters/{letter_print_day}?page={page}")
+        return self.get(url=f"/service/{UUID_(service_id)}/upload/uploaded-letters/{letter_print_day}?page={int(page)}")
 
 
 _upload_api_client_context_var: ContextVar[UploadApiClient | None] = ContextVar("upload_api_client")

@@ -269,7 +269,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         """
         endpoint = f"/service/{UUID_(service_id)}/template/{UUID_(template_id)}"
         if version:
-            endpoint = f"{endpoint}/version/{version}"
+            endpoint = f"{endpoint}/version/{int(version)}"
         return self.get(endpoint)
 
     @cache.set("service-{service_id}-template-{template_id}-versions")
@@ -311,7 +311,7 @@ class ServiceAPIClient(NotifyAdminAPIClient):
         return self.get(f"/service/{UUID_(service_id)}/history")["data"]
 
     def get_monthly_notification_stats(self, service_id, year):
-        return self.get(f"/service/{UUID_(service_id)}/notifications/monthly?year={year}")
+        return self.get(f"/service/{UUID_(service_id)}/notifications/monthly?year={int(year)}")
 
     def get_guest_list(self, service_id):
         return self.get(f"/service/{UUID_(service_id)}/guest-list")

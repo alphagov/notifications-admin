@@ -102,7 +102,7 @@ class NotificationApiClient(NotifyAdminAPIClient):
 
     def get_notification_letter_preview(self, service_id, notification_id, file_type, page=None):
         get_url = "/service/{}/template/preview/{}/{}{}".format(
-            UUID_(service_id), UUID_(notification_id), file_type, f"?page={page}" if page else ""
+            UUID_(service_id), UUID_(notification_id), file_type, f"?page={int(page)}" if page else ""
         )
 
         return self.get(url=get_url)
