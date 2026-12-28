@@ -1,3 +1,4 @@
+import re
 from contextvars import ContextVar
 
 from flask import current_app
@@ -17,6 +18,8 @@ class UploadApiClient(NotifyAdminAPIClient):
         letter_print_day,
         page=1,
     ):
+        if re.search(r"[^\d-]", letter_print_day, flags=re.ASCII):
+            raise ValueError(f"Disallowed character found in letter_print_day {letter_print_day!r}")
         return self.get(url=f"/service/{UUID_(service_id)}/upload/uploaded-letters/{letter_print_day}?page={int(page)}")
 
 
