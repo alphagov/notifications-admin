@@ -2,6 +2,7 @@ from contextvars import ContextVar
 
 from flask import current_app
 from notifications_utils.local_vars import LazyLocalGetter
+from notifications_utils.url_safe_token import disallowed_characters_re
 from werkzeug.local import LocalProxy
 
 from app import memo_resetters
@@ -61,6 +62,8 @@ class InviteApiClient(NotifyAdminAPIClient):
         )
 
     def check_token(self, token):
+        if disallowed_characters_re.search(token):
+            raise ValueError(f"Disallowed character found in token {token!r}")
         return self.get(url=f"/invite/service/check/{token}")["data"]
 
     def cancel_invited_user(self, service_id, invited_user_id):
