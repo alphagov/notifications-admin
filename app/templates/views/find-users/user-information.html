@@ -86,6 +86,12 @@
       </p>
       {% endif %}
 
+      {% if user.failed_login_count > 0 %}
+      <p style="color:#d4351c;">
+        {{ user.failed_login_count }} failed attempts to sign in
+      </p>
+      {% endif %}      
+
       <h2 class="govuk-heading-m">Preferences</h2>
       <p class="govuk-body">
         {{ "Wants" if user.receives_new_features_email else "Does not want"}} to receive new features email
@@ -94,11 +100,6 @@
         {{ "Wants" if user.take_part_in_research else "Does not want"}} to take part in user research
       </p>
 
-      {% if user.failed_login_count > 0 %}
-      <p style="color:#d4351c;">
-        {{ user.failed_login_count }} failed attempts to sign in
-      </p>
-      {% endif %}
       {% if user.state == 'active' %}
         <span class="page-footer-link page-footer-delete-link-without-button">
           <a class="govuk-link govuk-link--destructive" href="{{ url_for('main.archive_user', user_id=user.id) }}">
