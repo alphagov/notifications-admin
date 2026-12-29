@@ -277,6 +277,10 @@ def view_letter_template_preview(service_id, template_id, filetype):
 @no_cookie.route("/templates/letter-preview-image")
 @no_cookie.route("/templates/letter-preview-image/<string:filename>")
 def letter_branding_preview_image(filename=None):
+
+    if not current_user.is_authenticated:
+        return current_app.login_manager.unauthorized()
+
     branding_style = request.args.get("branding_style")
 
     if branding_style == FieldWithNoneOption.NONE_OPTION_VALUE:
