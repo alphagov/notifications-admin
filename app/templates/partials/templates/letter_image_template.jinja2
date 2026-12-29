@@ -57,14 +57,14 @@
   </h3>
   <ul>
   {%- for line in address -%}
-    <li>{{ line }}</li>
+    <li>{{ line | safe }}</li>
   {%- endfor -%}
   </ul>
   <h3>
     Your contact details
   </h3>
   <p>
-    {{ contact_block }}
+    {{ contact_block | safe }}
   </p>
   <h3>
     Content
@@ -73,9 +73,9 @@
     {{ date }}
   </p>
   <h3>
-    {{ subject }}
+    {{ subject | safe }}
   </h3>
-  {{ message }}
+  {{ message | safe }}
 </div>
 
 {% if template.include_letter_edit_ui_overlay %}
