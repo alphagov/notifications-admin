@@ -7,17 +7,18 @@ from werkzeug.local import LocalProxy
 from app import memo_resetters
 from app.extensions import redis_client
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class TemplateFolderAPIClient(NotifyAdminAPIClient):
     @cache.delete("service-{service_id}-template-folders")
     def create_template_folder(self, service_id, name, parent_id=None):
         data = {"name": name, "parent_id": parent_id}
-        return self.post(f"/service/{service_id}/template-folder", data)["data"]["id"]
+        return self.post(f"/service/{UUID_(service_id)}/template-folder", data)["data"]["id"]
 
     @cache.set("service-{service_id}-template-folders")
     def get_template_folders(self, service_id):
-        return self.get(f"/service/{service_id}/template-folder")["template_folders"]
+        return self.get(f"/service/{UUID_(service_id)}/template-folder")["template_folders"]
 
     def get_template_folder(self, service_id, folder_id):
         if folder_id is None:
@@ -33,9 +34,9 @@ class TemplateFolderAPIClient(NotifyAdminAPIClient):
     @cache.delete("service-{service_id}-templates")
     def move_to_folder(self, service_id, folder_id, template_ids, folder_ids):
         if folder_id:
-            url = f"/service/{service_id}/template-folder/{folder_id}/contents"
+            url = f"/service/{UUID_(service_id)}/template-folder/{UUID_(folder_id)}/contents"
         else:
-            url = f"/service/{service_id}/template-folder/contents"
+            url = f"/service/{UUID_(service_id)}/template-folder/contents"
 
         self.post(
             url,
@@ -53,11 +54,11 @@ class TemplateFolderAPIClient(NotifyAdminAPIClient):
         data = {"name": name}
         if users_with_permission:
             data["users_with_permission"] = users_with_permission
-        self.post(f"/service/{service_id}/template-folder/{template_folder_id}", data)
+        self.post(f"/service/{UUID_(service_id)}/template-folder/{UUID_(template_folder_id)}", data)
 
     @cache.delete("service-{service_id}-template-folders")
     def delete_template_folder(self, service_id, template_folder_id):
-        self.delete(f"/service/{service_id}/template-folder/{template_folder_id}", {})
+        self.delete(f"/service/{UUID_(service_id)}/template-folder/{UUID_(template_folder_id)}", {})
 
 
 _template_folder_api_client_context_var: ContextVar[TemplateFolderAPIClient | None] = ContextVar(

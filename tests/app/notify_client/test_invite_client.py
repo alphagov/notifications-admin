@@ -3,6 +3,7 @@ from unittest.mock import ANY
 from flask import current_app
 
 from app import invite_api_client
+from tests.utils import uuid_A_str, uuid_a_str, uuid_B_str, uuid_b_str
 
 
 def test_client_creates_invite(
@@ -31,21 +32,25 @@ def test_client_creates_invite(
         },
     )
 
-    invite_api_client.create_invite("12345", "67890", "test@example.com", {"send_messages"}, "sms_auth", [fake_uuid])
-
-    mock_post.assert_called_once_with(
-        url="/service/67890/invite",
-        data={
-            "auth_type": "sms_auth",
-            "email_address": "test@example.com",
-            "from_user": "12345",
-            "service": "67890",
-            "created_by": ANY,
-            "permissions": "send_emails,send_letters,send_texts",
-            "invite_link_host": current_app.config["ADMIN_BASE_URL"],
-            "folder_permissions": [fake_uuid],
-        },
+    invite_api_client.create_invite(
+        uuid_A_str, uuid_B_str, "test@example.com", {"send_messages"}, "sms_auth", [fake_uuid]
     )
+
+    assert mock_post.mock_calls == [
+        mocker.call(
+            url=f"/service/{uuid_b_str}/invite",
+            data={
+                "auth_type": "sms_auth",
+                "email_address": "test@example.com",
+                "from_user": uuid_A_str,
+                "service": uuid_B_str,
+                "created_by": ANY,
+                "permissions": "send_emails,send_letters,send_texts",
+                "invite_link_host": current_app.config["ADMIN_BASE_URL"],
+                "folder_permissions": [fake_uuid],
+            },
+        )
+    ]
 
 
 def test_client_update_invite(
@@ -60,10 +65,10 @@ def test_client_update_invite(
         return_value={"data": sample_invite},
     )
 
-    invite_api_client.update_invite(service_id="67890", invite_id="12345", auth_type="email_auth")
+    invite_api_client.update_invite(service_id=uuid_A_str, invite_id=uuid_B_str, auth_type="email_auth")
 
     mock_post.assert_called_once_with(
-        url="/service/67890/invite/12345",
+        url=f"/service/{uuid_a_str}/invite/{uuid_b_str}",
         data={
             "auth_type": "email_auth",
         },

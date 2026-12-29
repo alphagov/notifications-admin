@@ -7,12 +7,13 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient
+from app.utils.types import UUID_
 
 
 class UnsubscribeApiClient(NotifyAdminAPIClient):
     def unsubscribe(self, notification_id, token):
         try:
-            self.post(f"/unsubscribe/{notification_id}/{token}", None)
+            self.post(f"/unsubscribe/{UUID_(notification_id)}/{token}", None)
         except HTTPError as e:
             if e.status_code == 404:
                 return False

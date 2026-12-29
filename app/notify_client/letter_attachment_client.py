@@ -6,11 +6,12 @@ from werkzeug.local import LocalProxy
 
 from app import current_user, memo_resetters
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class LetterAttachmentClient(NotifyAdminAPIClient):
     def get_letter_attachment(self, letter_attachment_id):
-        return self.get(url=f"/letter-attachment/{letter_attachment_id}")
+        return self.get(url=f"/letter-attachment/{UUID_(letter_attachment_id)}")
 
     @cache.delete("service-{service_id}-templates")
     @cache.delete_by_pattern("service-{service_id}-template-*")
@@ -30,7 +31,7 @@ class LetterAttachmentClient(NotifyAdminAPIClient):
         data = {
             "archived_by": str(user_id),
         }
-        return self.post(url=f"/letter-attachment/{letter_attachment_id}/archive", data=data)
+        return self.post(url=f"/letter-attachment/{UUID_(letter_attachment_id)}/archive", data=data)
 
 
 _letter_attachment_client_context_var: ContextVar[LetterAttachmentClient | None] = ContextVar(

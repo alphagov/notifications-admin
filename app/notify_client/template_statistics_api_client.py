@@ -6,6 +6,7 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient
+from app.utils.types import UUID_
 
 
 class TemplateStatisticsApiClient(NotifyAdminAPIClient):
@@ -14,20 +15,22 @@ class TemplateStatisticsApiClient(NotifyAdminAPIClient):
         if limit_days is not None:
             params["limit_days"] = limit_days
 
-        return self.get(url=f"/service/{service_id}/template-statistics", params=params)["data"]
+        return self.get(url=f"/service/{UUID_(service_id)}/template-statistics", params=params)["data"]
 
     def get_template_statistics_for_service_live(self, service_id, limit_days=None):
         params = {}
         if limit_days is not None:
             params["limit_days"] = limit_days
 
-        return self.get(url=f"/service/{service_id}/template-statistics/live", params=params)["data"]
+        return self.get(url=f"/service/{UUID_(service_id)}/template-statistics/live", params=params)["data"]
 
     def get_monthly_template_usage_for_service(self, service_id, year):
-        return self.get(url=f"/service/{service_id}/notifications/templates_usage/monthly?year={year}")["stats"]
+        return self.get(url=f"/service/{UUID_(service_id)}/notifications/templates_usage/monthly?year={year}")["stats"]
 
     def get_last_used_date_for_template(self, service_id, template_id):
-        return self.get(url=f"/service/{service_id}/template-statistics/last-used/{template_id}")["last_date_used"]
+        return self.get(url=f"/service/{UUID_(service_id)}/template-statistics/last-used/{UUID_(template_id)}")[
+            "last_date_used"
+        ]
 
 
 _template_statistics_client_context_var: ContextVar[TemplateStatisticsApiClient | None] = ContextVar(

@@ -6,17 +6,17 @@ import pytest
 from app import invite_api_client, service_api_client, user_api_client
 from app.notify_client.service_api_client import ServiceAPIClient
 from tests.conftest import SERVICE_ONE_ID
-from tests.utils import RedisClientMock
+from tests.utils import RedisClientMock, uuid_a, uuid_A_str, uuid_a_str, uuid_b, uuid_b_str, uuid_c, uuid_c_str
 
 FAKE_TEMPLATE_ID = uuid4()
 
 
 def test_client_posts_archived_true_when_deleting_template(mocker):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=uuid_c_str)
     mock_redis_delete_by_pattern = mocker.patch(
         "app.extensions.RedisClient.delete_by_pattern", new_callable=RedisClientMock
     )
-    expected_data = {"archived": True, "created_by": "1"}
+    expected_data = {"archived": True, "created_by": uuid_c_str}
     expected_url = f"/service/{SERVICE_ONE_ID}/template/{FAKE_TEMPLATE_ID}"
 
     client = ServiceAPIClient(mocker.MagicMock())
@@ -35,8 +35,8 @@ def test_client_gets_service(mocker):
     client = ServiceAPIClient(mocker.MagicMock())
     mock_get = mocker.patch.object(client, "get", return_value={})
 
-    client.get_service("foo")
-    mock_get.assert_called_once_with("/service/foo")
+    client.get_service(uuid_b)
+    mock_get.assert_called_once_with(f"/service/{uuid_b_str}")
 
 
 @pytest.mark.parametrize("limit_days", [None, 30])
@@ -44,16 +44,16 @@ def test_client_gets_service_statistics(mocker, limit_days):
     client = ServiceAPIClient(mocker.MagicMock())
     mock_get = mocker.patch.object(client, "get", return_value={"data": {"a": "b"}})
 
-    ret = client.get_service_statistics("foo", limit_days)
+    ret = client.get_service_statistics(uuid_b, limit_days)
 
     assert ret == {"a": "b"}
-    mock_get.assert_called_once_with("/service/foo/statistics", params={"limit_days": limit_days})
+    mock_get.assert_called_once_with(f"/service/{uuid_b_str}/statistics", params={"limit_days": limit_days})
 
 
 def test_client_only_updates_allowed_attributes(mocker):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=str(uuid4()))
     with pytest.raises(TypeError) as error:
-        ServiceAPIClient(mocker.MagicMock()).update_service("service_id", foo="bar")
+        ServiceAPIClient(mocker.MagicMock()).update_service(str(uuid4()), foo="bar")
     assert str(error.value) == "Not allowed to update service attributes: foo"
 
 
@@ -385,21 +385,26 @@ _clients_by_name = {
     [
         ("service", "update_service", [SERVICE_ONE_ID], {"name": "foo"}),
         ("service", "archive_service", [SERVICE_ONE_ID, []], {}),
-        ("service", "remove_user_from_service", [SERVICE_ONE_ID, ""], {}),
+        ("service", "remove_user_from_service", [SERVICE_ONE_ID, uuid_b], {}),
         ("service", "update_guest_list", [SERVICE_ONE_ID, {}], {}),
         ("service", "create_service_callback_api", [SERVICE_ONE_ID] + [""] * 4, {}),
-        ("service", "update_service_callback_api", [SERVICE_ONE_ID] + [""] * 5, {}),
+        (
+            "service",
+            "update_service_callback_api",
+            [SERVICE_ONE_ID] + ["", "", uuid_b, uuid_c, ""],
+            {},
+        ),
         ("service", "add_reply_to_email_address", [SERVICE_ONE_ID, ""], {}),
-        ("service", "update_reply_to_email_address", [SERVICE_ONE_ID] + [""] * 2, {}),
-        ("service", "delete_reply_to_email_address", [SERVICE_ONE_ID, ""], {}),
+        ("service", "update_reply_to_email_address", [SERVICE_ONE_ID, uuid_b, ""], {}),
+        ("service", "delete_reply_to_email_address", [SERVICE_ONE_ID, uuid_c], {}),
         ("service", "add_letter_contact", [SERVICE_ONE_ID, ""], {}),
-        ("service", "update_letter_contact", [SERVICE_ONE_ID] + [""] * 2, {}),
-        ("service", "delete_letter_contact", [SERVICE_ONE_ID, ""], {}),
+        ("service", "update_letter_contact", [SERVICE_ONE_ID, uuid_a, ""], {}),
+        ("service", "delete_letter_contact", [SERVICE_ONE_ID, uuid_a], {}),
         ("service", "add_sms_sender", [SERVICE_ONE_ID, ""], {}),
-        ("service", "update_sms_sender", [SERVICE_ONE_ID] + [""] * 2, {}),
-        ("service", "delete_sms_sender", [SERVICE_ONE_ID, ""], {}),
-        ("user", "add_user_to_service", [SERVICE_ONE_ID, uuid4(), [], []], {}),
-        ("invite", "accept_invite", [SERVICE_ONE_ID, uuid4()], {}),
+        ("service", "update_sms_sender", [SERVICE_ONE_ID, uuid_a, ""], {}),
+        ("service", "delete_sms_sender", [SERVICE_ONE_ID, uuid_b], {}),
+        ("user", "add_user_to_service", [SERVICE_ONE_ID, uuid_b, [], []], {}),
+        ("invite", "accept_invite", [SERVICE_ONE_ID, uuid_c], {}),
     ],
 )
 def test_deletes_service_cache(
@@ -410,7 +415,7 @@ def test_deletes_service_cache(
     extra_args,
     extra_kwargs,
 ):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=uuid_c_str)
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_request = mocker.patch("notifications_python_client.base.BaseAPIClient.request")
 
@@ -486,7 +491,7 @@ def test_deletes_caches_when_modifying_templates(
     expected_cache_deletes,
     expected_cache_deletes_by_pattern,
 ):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=uuid_c_str)
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_redis_delete_by_pattern = mocker.patch(
         "app.extensions.RedisClient.delete_by_pattern", new_callable=RedisClientMock
@@ -523,11 +528,11 @@ def test_client_gets_guest_list(mocker):
     client = ServiceAPIClient(mocker.MagicMock())
     mock_get = mocker.patch.object(client, "get", return_value=["a", "b", "c"])
 
-    response = client.get_guest_list("foo")
+    response = client.get_guest_list(uuid_A_str)
 
     assert response == ["a", "b", "c"]
     mock_get.assert_called_once_with(
-        "/service/foo/guest-list",
+        f"/service/{uuid_a_str}/guest-list",
     )
 
 
@@ -535,16 +540,16 @@ def test_client_updates_guest_list(mocker):
     client = ServiceAPIClient(mocker.MagicMock())
     mock_put = mocker.patch.object(client, "put")
 
-    client.update_guest_list("foo", data=["a", "b", "c"])
+    client.update_guest_list(uuid_A_str, data=["a", "b", "c"])
 
     mock_put.assert_called_once_with(
-        "/service/foo/guest-list",
+        f"/service/{uuid_a_str}/guest-list",
         data=["a", "b", "c"],
     )
 
 
 def test_client_deletes_service_template_cache_when_service_is_updated(notify_admin, mock_get_user, mocker):
-    mocker.patch("app.notify_client.current_user", id="1")
+    mocker.patch("app.notify_client.current_user", id=uuid_c_str)
     mocker.patch("notifications_python_client.base.BaseAPIClient.request")
     mock_redis_delete = mocker.patch("app.extensions.RedisClient.delete", new_callable=RedisClientMock)
     mock_redis_delete_by_pattern = mocker.patch(

@@ -6,6 +6,7 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class TemplateEmailFileClient(NotifyAdminAPIClient):
@@ -29,10 +30,12 @@ class TemplateEmailFileClient(NotifyAdminAPIClient):
             "validate_users_email": bool(validate_users_email),
             "link_text": link_text,
         }
-        return self.post(f"/service/{service_id}/templates/{template_id}/template_email_files", data=data)
+        return self.post(f"/service/{UUID_(service_id)}/templates/{UUID_(template_id)}/template_email_files", data=data)
 
     def get_file_by_id(self, file_id, service_id, template_id):
-        return self.get(f"/service/{service_id}/templates/{template_id}/template_email_files/{file_id}")
+        return self.get(
+            f"/service/{UUID_(service_id)}/templates/{UUID_(template_id)}/template_email_files/{UUID_(file_id)}"
+        )
 
     @cache.delete_by_pattern("service-{service_id}-template-{template_id}*")
     def update_file(
@@ -44,7 +47,10 @@ class TemplateEmailFileClient(NotifyAdminAPIClient):
             "validate_users_email": validate_users_email,
             "pending": pending,
         }
-        return self.post(f"/service/{service_id}/templates/{template_id}/template_email_files/{file_id}", data=data)
+        return self.post(
+            f"/service/{UUID_(service_id)}/templates/{UUID_(template_id)}/template_email_files/{UUID_(file_id)}",
+            data=data,
+        )
 
 
 _template_email_file_api_client_context_var: ContextVar[TemplateEmailFileClient | None] = ContextVar(

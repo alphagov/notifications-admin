@@ -1,8 +1,22 @@
 import itertools
 from unittest import mock
 from unittest.mock import MagicMock, PropertyMock
+from uuid import UUID
 
 from wtforms import Form
+
+# extremely concise names important here
+uuid_a = UUID(version=4, int=10)
+uuid_a_str = str(uuid_a)
+uuid_A_str = uuid_a_str.upper()
+
+uuid_b = UUID(version=4, int=11)
+uuid_b_str = str(uuid_b)
+uuid_B_str = uuid_b_str.upper()
+
+uuid_c = UUID(version=4, int=12)
+uuid_c_str = str(uuid_c)
+uuid_C_str = uuid_c_str.upper()
 
 
 class ComparablePropertyMock(PropertyMock):

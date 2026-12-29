@@ -6,6 +6,7 @@ from werkzeug.local import LocalProxy
 
 from app import memo_resetters
 from app.notify_client import NotifyAdminAPIClient, _attach_current_user
+from app.utils.types import UUID_
 
 
 class NotificationApiClient(NotifyAdminAPIClient):
@@ -44,11 +45,11 @@ class NotificationApiClient(NotifyAdminAPIClient):
         kwargs = {"data": params} if to else {"params": params}
 
         if job_id:
-            return method(url=f"/service/{service_id}/job/{job_id}/notifications", **kwargs)
+            return method(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}/notifications", **kwargs)
         else:
             if limit_days is not None:
                 params["limit_days"] = limit_days
-            return method(url=f"/service/{service_id}/notifications", **kwargs)
+            return method(url=f"/service/{UUID_(service_id)}/notifications", **kwargs)
 
     def get_notifications_for_service_for_csv(
         self,
@@ -74,11 +75,11 @@ class NotificationApiClient(NotifyAdminAPIClient):
 
         if job_id:
             params["format_for_csv"] = True
-            return self.get(url=f"/service/{service_id}/job/{job_id}/notifications", **kwargs)
+            return self.get(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}/notifications", **kwargs)
         else:
             if limit_days is not None:
                 params["limit_days"] = limit_days
-            return self.get(url=f"/service/{service_id}/notifications/csv", **kwargs)
+            return self.get(url=f"/service/{UUID_(service_id)}/notifications/csv", **kwargs)
 
     def send_notification(self, service_id, *, template_id, recipient, personalisation, sender_id):
         data = {
@@ -89,25 +90,25 @@ class NotificationApiClient(NotifyAdminAPIClient):
         if sender_id:
             data["sender_id"] = sender_id
         data = _attach_current_user(data)
-        return self.post(url=f"/service/{service_id}/send-notification", data=data)
+        return self.post(url=f"/service/{UUID_(service_id)}/send-notification", data=data)
 
     def send_precompiled_letter(self, service_id, filename, file_id, postage, recipient_address):
         data = {"filename": filename, "file_id": file_id, "postage": postage, "recipient_address": recipient_address}
         data = _attach_current_user(data)
-        return self.post(url=f"/service/{service_id}/send-pdf-letter", data=data)
+        return self.post(url=f"/service/{UUID_(service_id)}/send-pdf-letter", data=data)
 
     def get_notification(self, service_id, notification_id):
-        return self.get(url=f"/service/{service_id}/notifications/{notification_id}")
+        return self.get(url=f"/service/{UUID_(service_id)}/notifications/{UUID_(notification_id)}")
 
     def get_notification_letter_preview(self, service_id, notification_id, file_type, page=None):
         get_url = "/service/{}/template/preview/{}/{}{}".format(
-            service_id, notification_id, file_type, f"?page={page}" if page else ""
+            UUID_(service_id), UUID_(notification_id), file_type, f"?page={page}" if page else ""
         )
 
         return self.get(url=get_url)
 
     def update_notification_to_cancelled(self, service_id, notification_id):
-        return self.post(url=f"/service/{service_id}/notifications/{notification_id}/cancel", data={})
+        return self.post(url=f"/service/{UUID_(service_id)}/notifications/{UUID_(notification_id)}/cancel", data={})
 
     def get_notification_status_by_service(self, start_date, end_date):
         return self.get(
@@ -119,7 +120,7 @@ class NotificationApiClient(NotifyAdminAPIClient):
         )
 
     def get_notification_count_for_job_id(self, *, service_id, job_id):
-        return self.get(url=f"/service/{service_id}/job/{job_id}/notification_count")["count"]
+        return self.get(url=f"/service/{UUID_(service_id)}/job/{UUID_(job_id)}/notification_count")["count"]
 
     def get_notifications_count_for_service(self, service_id, template_type, limit_days):
         params = {
@@ -127,7 +128,7 @@ class NotificationApiClient(NotifyAdminAPIClient):
             "limit_days": limit_days,
         }
 
-        response = self.get(url=f"/service/{service_id}/notifications/count", params=params)
+        response = self.get(url=f"/service/{UUID_(service_id)}/notifications/count", params=params)
 
         return response.get("notifications_sent_count")
 

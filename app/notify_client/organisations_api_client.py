@@ -9,6 +9,7 @@ from werkzeug.local import LocalProxy
 from app import memo_resetters
 from app.extensions import redis_client
 from app.notify_client import NotifyAdminAPIClient, cache
+from app.utils.types import UUID_
 
 
 class OrganisationsClient(NotifyAdminAPIClient):
@@ -21,7 +22,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
         return list(chain.from_iterable(organisation["domains"] for organisation in self.get_organisations()))
 
     def get_organisation(self, org_id):
-        return self.get(url=f"/organisations/{org_id}")
+        return self.get(url=f"/organisations/{UUID_(org_id)}")
 
     @cache.set("organisation-{org_id}-name")
     def get_organisation_name(self, org_id):
@@ -58,7 +59,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
     @cache.delete("organisation-{org_id}-email-branding-pool")
     @cache.delete("organisation-{org_id}-letter-branding-pool")
     def update_organisation(self, org_id, cached_service_ids=None, **kwargs):
-        api_response = self.post(url=f"/organisations/{org_id}", data=kwargs)
+        api_response = self.post(url=f"/organisations/{UUID_(org_id)}", data=kwargs)
 
         if cached_service_ids:
             redis_client.delete(*map("service-{}".format, cached_service_ids))
@@ -67,63 +68,65 @@ class OrganisationsClient(NotifyAdminAPIClient):
 
     @cache.delete("organisation-{org_id}-email-branding-pool")
     def add_brandings_to_email_branding_pool(self, org_id, branding_ids):
-        return self.post(url=f"/organisations/{org_id}/email-branding-pool", data={"branding_ids": branding_ids})
+        return self.post(url=f"/organisations/{UUID_(org_id)}/email-branding-pool", data={"branding_ids": branding_ids})
 
     @cache.delete("organisation-{org_id}-letter-branding-pool")
     def add_brandings_to_letter_branding_pool(self, org_id, branding_ids):
-        return self.post(url=f"/organisations/{org_id}/letter-branding-pool", data={"branding_ids": branding_ids})
+        return self.post(
+            url=f"/organisations/{UUID_(org_id)}/letter-branding-pool", data={"branding_ids": branding_ids}
+        )
 
     @cache.delete("service-{service_id}")
     @cache.delete("live-service-and-organisation-counts")
     @cache.delete("organisations")
     def update_service_organisation(self, service_id, org_id):
         data = {"service_id": service_id}
-        return self.post(url=f"/organisations/{org_id}/service", data=data)
+        return self.post(url=f"/organisations/{UUID_(org_id)}/service", data=data)
 
     def get_organisation_services(self, org_id):
-        return self.get(url=f"/organisations/{org_id}/services")
+        return self.get(url=f"/organisations/{UUID_(org_id)}/services")
 
     @cache.delete("user-{user_id}")
     def remove_user_from_organisation(self, org_id, user_id):
-        return self.delete(f"/organisations/{org_id}/users/{user_id}")
+        return self.delete(f"/organisations/{UUID_(org_id)}/users/{UUID_(user_id)}")
 
     def get_services_and_usage(self, org_id, year):
-        return self.get(url=f"/organisations/{org_id}/services-with-usage", params={"year": str(year)})
+        return self.get(url=f"/organisations/{UUID_(org_id)}/services-with-usage", params={"year": str(year)})
 
     @cache.delete("organisations")
     @cache.delete("organisation-{org_id}-name")
     @cache.delete("domains")
     def archive_organisation(self, org_id):
         return self.post(
-            url=f"/organisations/{org_id}/archive",
+            url=f"/organisations/{UUID_(org_id)}/archive",
             data=None,
         )
 
     @cache.set("organisation-{org_id}-email-branding-pool")
     def get_email_branding_pool(self, org_id):
         branding = self.get(
-            url=f"/organisations/{org_id}/email-branding-pool",
+            url=f"/organisations/{UUID_(org_id)}/email-branding-pool",
         )
         return branding["data"]
 
     @cache.set("organisation-{org_id}-letter-branding-pool")
     def get_letter_branding_pool(self, org_id):
         branding = self.get(
-            url=f"/organisations/{org_id}/letter-branding-pool",
+            url=f"/organisations/{UUID_(org_id)}/letter-branding-pool",
         )
         return branding["data"]
 
     @cache.delete("organisation-{org_id}-email-branding-pool")
     def remove_email_branding_from_pool(self, org_id, branding_id):
-        self.delete(f"/organisations/{org_id}/email-branding-pool/{branding_id}")
+        self.delete(f"/organisations/{UUID_(org_id)}/email-branding-pool/{UUID_(branding_id)}")
 
     @cache.delete("organisation-{org_id}-letter-branding-pool")
     def remove_letter_branding_from_pool(self, org_id, branding_id):
-        self.delete(f"/organisations/{org_id}/letter-branding-pool/{branding_id}")
+        self.delete(f"/organisations/{UUID_(org_id)}/letter-branding-pool/{UUID_(branding_id)}")
 
     def notify_users_of_request_to_go_live_for_service(self, service_id):
         self.post(
-            url=f"/organisations/notify-users-of-request-to-go-live/{service_id}",
+            url=f"/organisations/notify-users-of-request-to-go-live/{UUID_(service_id)}",
             data=None,
         )
 
@@ -136,7 +139,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
             unclear_service_name=unclear_service_name,
         )
         self.post(
-            url=f"/organisations/notify-org-member-about-next-steps-of-go-live-request/{service_id}",
+            url=f"/organisations/notify-org-member-about-next-steps-of-go-live-request/{UUID_(service_id)}",
             data={"to": to, "service_name": service_name, "body": body},
         )
 
@@ -151,7 +154,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
         organisation_team_member_email: str,
     ):
         self.post(
-            url=f"/organisations/notify-service-member-of-rejected-go-live-request/{service_id}",
+            url=f"/organisations/notify-service-member-of-rejected-go-live-request/{UUID_(service_id)}",
             data={
                 "name": service_member_name,
                 "service_name": service_name,
