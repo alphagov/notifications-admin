@@ -43,7 +43,7 @@ def s3download(service_id, upload_id, bucket=None):
         extra = {
             "upload_id": upload_id,
         }
-        extra["s3_key"], extra["s3_bucket"] = get_csv_location(service_id, upload_id, bucket)
+        extra["s3_bucket"], extra["s3_key"] = get_csv_location(service_id, upload_id, bucket)
         current_app.logger.error("Unable to download s3 file %(s3_key)s from bucket %(s3_bucket)s", extra, extra=extra)
         raise e
     return contents
@@ -67,6 +67,6 @@ def get_csv_metadata(service_id, upload_id, bucket=None):
         extra = {
             "upload_id": upload_id,
         }
-        extra["s3_key"], extra["s3_bucket"] = get_csv_location(service_id, upload_id, bucket)
+        extra["s3_bucket"], extra["s3_key"] = get_csv_location(service_id, upload_id, bucket)
         current_app.logger.error("Unable to download s3 file %(s3_key)s from bucket %(s3_bucket)s", extra, extra=extra)
         raise e
