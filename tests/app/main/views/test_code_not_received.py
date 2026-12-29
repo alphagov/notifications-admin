@@ -311,3 +311,38 @@ def test_should_render_correct_email_not_received_template_for_email_auth(
     assert (
         "Ask a member of your team with the ‘Manage settings, team and usage’ permission to change your sign-in method"
     ) in page.text
+
+
+@pytest.mark.parametrize(
+    "session_key",
+    (
+        "user_details",
+        "registration_email",
+    ),
+)
+def test_should_resend_email_link(
+    client_request,
+    api_user_active,
+    mock_send_verify_code,
+    session_key,
+):
+    client_request.logout()
+    with client_request.session_transaction() as session:
+        session[session_key] = {"id": api_user_active["id"], "email": api_user_active["email_address"]}
+
+    client_request.get(
+        "main.resend_email_link",
+        _expected_redirect=url_for(
+            "main.two_factor_email_sent",
+            email_resent=True,
+        ),
+    )
+
+    mock_send_verify_code.assert_called_once_with(
+        api_user_active["id"],
+        "email",
+        None,
+    )
+
+    with client_request.session_transaction() as session:
+        assert session_key not in session

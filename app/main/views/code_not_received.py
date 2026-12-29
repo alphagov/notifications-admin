@@ -63,6 +63,7 @@ def email_not_received(user_id, email_address):
 @main.route("/send-new-email-token", methods=["GET"])
 @get_user_id_and_email_address_from_session_keys(confirmed_email_address_required=False)
 def resend_email_link(user_id, email_address):
-    user_api_client.send_verify_code(email_address, "email", None)
-    session.pop("user_details")
+    user_api_client.send_verify_code(user_id, "email", None)
+    session.pop("user_details", None)
+    session.pop("registration_email", None)
     return redirect(url_for("main.two_factor_email_sent", email_resent=True))
