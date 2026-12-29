@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 from app.s3_client.s3_csv_client import set_metadata_on_csv_upload
+from tests.utils import uuid_A_str, uuid_a_str, uuid_B_str, uuid_b_str
 
 
 def test_sets_metadata(client_request, mocker):
@@ -10,11 +11,11 @@ def test_sets_metadata(client_request, mocker):
         return_value=mocked_s3_object,
     )
 
-    set_metadata_on_csv_upload("1234", "5678", foo="bar", baz=True)
+    set_metadata_on_csv_upload(uuid_A_str, uuid_B_str, foo="bar", baz=True)
 
-    mocked_get_s3_object.assert_called_once_with("1234", "5678", bucket=None)
+    mocked_get_s3_object.assert_called_once_with(uuid_A_str, uuid_B_str, bucket=None)
     mocked_s3_object.copy_from.assert_called_once_with(
-        CopySource="test-notifications-csv-upload/service-1234-notify/5678.csv",
+        CopySource=f"test-notifications-csv-upload/service-{uuid_a_str}-notify/{uuid_b_str}.csv",
         Metadata={"baz": "True", "foo": "bar"},
         MetadataDirective="REPLACE",
         ServerSideEncryption="AES256",

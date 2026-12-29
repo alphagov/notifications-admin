@@ -14,6 +14,7 @@ from app.s3_client.s3_letter_upload_client import (
     get_letter_metadata,
     upload_letter_to_s3,
 )
+from tests.utils import uuid_A_str, uuid_B_str
 
 
 def test_backup_original_letter_to_s3(mocker, notify_admin):
@@ -116,4 +117,4 @@ def test_get_letter_s3_object_raises_custom_error(will_raise_custom_error, expec
         s3.create_bucket(Bucket=bucket_name, CreateBucketConfiguration={"LocationConstraint": "eu-west-1"})
 
     with pytest.raises(expected_exception):
-        get_letter_metadata("service", "file")
+        get_letter_metadata(uuid_A_str, uuid_B_str)

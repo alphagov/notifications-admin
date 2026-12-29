@@ -8,30 +8,32 @@ from notifications_utils.greenlet import RequestHandlingTimeout
 from notifications_utils.json import RelaxedContainerJSONEncoder as RCJSONEncoder
 from notifications_utils.s3 import s3upload as utils_s3upload
 
+from app.utils.types import UUID_
+
 
 class LetterNotFoundError(Exception):
     pass
 
 
-def get_transient_letter_file_location(service_id, upload_id):
-    return f"service-{service_id}/{upload_id}.pdf"
+def get_transient_letter_file_location(service_id, upload_id) -> str:
+    return f"service-{UUID_(service_id)}/{UUID_(upload_id)}.pdf"
 
 
 def backup_original_letter_to_s3(
     data,
     upload_id,
-):
+) -> None:
     utils_s3upload(
         filedata=data,
         region=current_app.config["AWS_REGION"],
         bucket_name=current_app.config["S3_BUCKET_PRECOMPILED_ORIGINALS_BACKUP_LETTERS"],
-        file_location=f"{upload_id}.pdf",
+        file_location=f"{UUID_(upload_id)}.pdf",
     )
 
 
 def upload_letter_to_s3(
     data, *, file_location, status, page_count, filename, message=None, invalid_pages=None, recipient=None
-):
+) -> None:
     # Use of urllib.parse.quote encodes metadata into ascii, which is required by s3.
     # Making sure data for displaying to users is decoded is taken care of by LetterMetadata
     metadata = {
