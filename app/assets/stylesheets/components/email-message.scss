@@ -113,6 +113,24 @@ $email-message-gutter-mobile: govuk-spacing(3);
       }
 
     }
+    
+    // force email preview links to have Design System state colours
+    // as these links have inline styles from the email template
+    // we need to override them with !important
+    a {
+      @include govuk-link-common;
+      @include govuk-link-style-default;
+
+      color: govuk-functional-colour(link) !important;
+
+      &:hover {
+        color: govuk-functional-colour(link-hover) !important;
+      }
+
+      &:focus {
+        color: govuk-functional-colour(focus-text) !important;
+      }
+    }
 
   }
 
