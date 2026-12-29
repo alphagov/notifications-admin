@@ -1103,14 +1103,14 @@ def test_usage_page(
     assert normalize_spaces(unselected_nav_links[0].text) == "2010 to 2011 financial year"
     assert normalize_spaces(unselected_nav_links[1].text) == "2009 to 2010 financial year"
 
-    annual_usage = page.select("div.govuk-grid-column-one-third")
+    annual_usage = page.select(".usage-grid__column")
 
-    # annual stats are shown in two rows, each with three column; email is col 1
-    email_column = normalize_spaces(annual_usage[0].text + annual_usage[3].text)
+    # annual stats are shown per column; email is col 1
+    email_column = normalize_spaces(annual_usage[0].text)
     assert "Emails" in email_column
     assert "1,000 sent" in email_column
 
-    sms_column = normalize_spaces(annual_usage[1].text + annual_usage[4].text)
+    sms_column = normalize_spaces(annual_usage[1].text)
     assert "Text messages" in sms_column
     assert "251,800 sent" in sms_column
     assert "250,000 free allowance" in sms_column
@@ -1119,7 +1119,7 @@ def test_usage_page(
     assert "1,500 at 1.65 pence" in sms_column
     assert "300 at 1.70 pence" in sms_column
 
-    letter_column = normalize_spaces(annual_usage[2].text + annual_usage[5].text)
+    letter_column = normalize_spaces(annual_usage[2].text)
     assert "Letters" in letter_column
     assert "100 sent" in letter_column
     assert "£30.00 spent" in letter_column
@@ -1144,8 +1144,8 @@ def test_usage_page_no_sms_spend(
         service_id=SERVICE_ONE_ID,
     )
 
-    annual_usage = page.select("div.govuk-grid-column-one-third")
-    sms_column = normalize_spaces(annual_usage[1].text + annual_usage[4].text)
+    annual_usage = page.select(".usage-grid__column")
+    sms_column = normalize_spaces(annual_usage[1].text)
     assert "Text messages" in sms_column
     assert "250,000 free allowance" in sms_column
     assert "249,000 free allowance remaining" in sms_column
@@ -1208,7 +1208,7 @@ def test_usage_page_font_size(
         service_id=SERVICE_ONE_ID,
     )
 
-    totals = page.select(f"#pill-selected-item > .govuk-grid-row {expected_css_class}")
+    totals = page.select(f"#pill-selected-item .usage-grid__column {expected_css_class}")
     assert len(totals) == expected_item_count
 
 
@@ -1296,7 +1296,7 @@ def test_usage_page_with_0_free_allowance(
         year=2020,
     )
 
-    annual_usage = page.select("main .govuk-grid-column-one-third")
+    annual_usage = page.select("main .usage-grid__column")
     sms_column = normalize_spaces(annual_usage[1].text)
 
     assert "0 free allowance" in sms_column

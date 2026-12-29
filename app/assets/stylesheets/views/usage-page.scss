@@ -1,0 +1,26 @@
+@use 'govuk/helpers' as *;
+
+ @include govuk-media-query($from: tablet) {
+  .usage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    // matches grid column
+    column-gap: govuk-spacing(6);
+  }
+
+  .usage-grid__column {
+    display: contents;
+  }
+
+  .usage-grid__heading {
+    grid-row: 1;
+  }
+
+  .usage-grid__sent-allowance {
+    grid-row: 2;
+  }
+
+  .usage-grid__spend {
+    grid-row: 3;
+  }
+}
