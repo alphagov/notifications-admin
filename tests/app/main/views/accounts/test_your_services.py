@@ -515,7 +515,7 @@ def test_should_show_notification_banner_when_newly_activated_user(
     )
 
     with client_request.session_transaction() as session:
-        session["user_details"] = {"email_address": api_user_active["email_address"], "id": api_user_active["id"]}
+        session["user_details"] = {"email": api_user_active["email_address"], "id": api_user_active["id"]}
         # user's only just created their account so no session in the cookie
         session.pop("current_session_id", None)
 
