@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 from flask import url_for
 
@@ -565,8 +567,11 @@ def test_shows_link_to_end_tour(
         notification_id=fake_uuid,
         help=3,
     )
+    go_to_dashboard_form = page.select_one("form")
 
-    assert page.select(".banner--tour a")[0]["href"] == url_for(
+    assert normalize_spaces(go_to_dashboard_form.text) == "Now go to your dashboard"
+    assert go_to_dashboard_form["method"] == "post"
+    assert go_to_dashboard_form["action"] == url_for(
         "main.go_to_dashboard_after_tour",
         service_id=SERVICE_ONE_ID,
         example_template_id="5407f4db-51c7-4150-8758-35412d42186a",
@@ -577,16 +582,18 @@ def test_go_to_dashboard_after_tour_link(
     client_request,
     mock_has_permissions,
     mock_delete_service_template,
-    fake_uuid,
 ):
-    client_request.get(
+    service_id = str(uuid4())
+    template_id = str(uuid4())
+
+    client_request.post(
         "main.go_to_dashboard_after_tour",
-        service_id=fake_uuid,
-        example_template_id=fake_uuid,
+        service_id=service_id,
+        example_template_id=template_id,
         _expected_redirect=url_for(
             "main.service_dashboard",
-            service_id=fake_uuid,
+            service_id=service_id,
         ),
     )
 
-    mock_delete_service_template.assert_called_once_with(fake_uuid, fake_uuid)
+    mock_delete_service_template.assert_called_once_with(service_id, template_id)

@@ -2023,15 +2023,15 @@ def test_remove_default_from_default_letter_contact_block(
         service_id=SERVICE_ONE_ID,
     )
 
-    link = client_request.get_url(letter_contact_details_page).select_one(".user-list-item a")
-    assert link.text == "Make default"
-    assert link["href"] == url_for(
+    link = client_request.get_url(letter_contact_details_page).select_one(".user-list-item form")
+    assert normalize_spaces(link.text) == "Make default"
+    assert link["action"] == url_for(
         ".service_make_blank_default_letter_contact",
         service_id=SERVICE_ONE_ID,
     )
 
-    client_request.get_url(
-        link["href"],
+    client_request.post_url(
+        link["action"],
         _expected_status=302,
         _expected_redirect=letter_contact_details_page,
     )

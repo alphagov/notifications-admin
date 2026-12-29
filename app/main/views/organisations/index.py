@@ -280,7 +280,7 @@ def remove_user_from_organisation(org_id, user_id):
     return redirect(url_for(".show_accounts_or_dashboard"))
 
 
-@main.route("/organisations/<uuid:org_id>/cancel-invited-user/<uuid:invited_user_id>", methods=["GET"])
+@main.route("/organisations/<uuid:org_id>/cancel-invited-user/<uuid:invited_user_id>", methods=["POST"])
 @user_has_permissions()
 def cancel_invited_org_user(org_id, invited_user_id):
     org_invite_api_client.cancel_invited_user(org_id=org_id, invited_user_id=invited_user_id)
