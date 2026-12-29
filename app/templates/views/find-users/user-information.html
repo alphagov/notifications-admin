@@ -87,7 +87,7 @@
       {% endif %}
 
       {% if user.failed_login_count > 0 %}
-      <p style="color:#d4351c;">
+      <p class="govuk-error-message govuk-!-margin-bottom-5">
         {{ user.failed_login_count }} failed attempts to sign in
       </p>
       {% endif %}      
