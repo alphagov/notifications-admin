@@ -1,4 +1,5 @@
 import base64
+import re
 from contextvars import ContextVar
 from io import BytesIO
 
@@ -11,6 +12,7 @@ from notifications_utils.pdf import extract_page_from_pdf
 from werkzeug.local import LocalProxy
 
 from app import memo_resetters
+from app.utils.types import UUID_
 
 
 class TemplatePreviewClient:
@@ -49,6 +51,8 @@ class TemplatePreviewClient:
             raise ValueError
         if db_template["template_type"] != "letter":
             abort(404)
+        if re.search(r"\W", filetype, flags=re.ASCII):
+            raise ValueError(f"Disallowed character found in filetype {filetype!r}")
         if filetype == "pdf" and page:
             abort(400)
         data = {
@@ -62,7 +66,7 @@ class TemplatePreviewClient:
             "{}/preview.{}{}".format(
                 self.api_host,
                 filetype,
-                f"?page={page}" if page else "",
+                f"?page={int(page)}" if page else "",
             ),
             data=RCJSONEncoder().encode(data),
             headers={
@@ -91,7 +95,7 @@ class TemplatePreviewClient:
         response = self.requests_session.post(
             "{}/precompiled/overlay.png{}".format(
                 self.api_host,
-                f"?page_number={page}&is_an_attachment={is_an_attachment}",
+                f"?page_number={int(page)}&is_an_attachment={bool(is_an_attachment)}",
             ),
             data=pdf_page,
             headers=self._get_outbound_headers(),
@@ -106,7 +110,7 @@ class TemplatePreviewClient:
         response = self.requests_session.post(
             "{}/letter_attachment_preview.png{}".format(
                 self.api_host,
-                f"?page={page}" if page else "",
+                f"?page={int(page)}" if page else "",
             ),
             data=RCJSONEncoder().encode(data),
             headers={
@@ -148,7 +152,7 @@ class TemplatePreviewClient:
         url = "{host_url}/precompiled/sanitise?allow_international_letters={allow_intl}&upload_id={upload_id}".format(
             host_url=self.api_host,
             allow_intl="true" if allow_international_letters else "false",
-            upload_id=upload_id,
+            upload_id=UUID_(upload_id),
         )
         if is_an_attachment:
             url = url + "&is_an_attachment=true"
