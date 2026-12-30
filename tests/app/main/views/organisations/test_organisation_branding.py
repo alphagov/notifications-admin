@@ -215,14 +215,14 @@ def test_remove_org_email_branding_from_pool_invalid_brand_id(
 @pytest.mark.parametrize(
     "organisation_type, should_be_available",
     (
-        (Organisation.TYPE_CENTRAL, True),
-        (Organisation.TYPE_LOCAL, False),
-        (Organisation.TYPE_NHS_CENTRAL, False),
-        (Organisation.TYPE_NHS_LOCAL, False),
-        (Organisation.TYPE_NHS_GP, False),
-        (Organisation.TYPE_EMERGENCY_SERVICE, False),
-        (Organisation.TYPE_SCHOOL_OR_COLLEGE, False),
-        (Organisation.TYPE_OTHER, False),
+        (Organisation.Type.central, True),
+        (Organisation.Type.local, False),
+        (Organisation.Type.nhs_central, False),
+        (Organisation.Type.nhs_local, False),
+        (Organisation.Type.nhs_gp, False),
+        (Organisation.Type.emergency_service, False),
+        (Organisation.Type.school_or_college, False),
+        (Organisation.Type.other, False),
     ),
 )
 def test_reset_org_email_branding_to_govuk_only_for_central_government(
@@ -269,14 +269,14 @@ def test_reset_org_email_branding_to_govuk_only_for_central_government(
 @pytest.mark.parametrize(
     "organisation_type, should_succeed",
     (
-        (Organisation.TYPE_CENTRAL, True),
-        (Organisation.TYPE_LOCAL, False),
-        (Organisation.TYPE_NHS_CENTRAL, False),
-        (Organisation.TYPE_NHS_LOCAL, False),
-        (Organisation.TYPE_NHS_GP, False),
-        (Organisation.TYPE_EMERGENCY_SERVICE, False),
-        (Organisation.TYPE_SCHOOL_OR_COLLEGE, False),
-        (Organisation.TYPE_OTHER, False),
+        (Organisation.Type.central, True),
+        (Organisation.Type.local, False),
+        (Organisation.Type.nhs_central, False),
+        (Organisation.Type.nhs_local, False),
+        (Organisation.Type.nhs_gp, False),
+        (Organisation.Type.emergency_service, False),
+        (Organisation.Type.school_or_college, False),
+        (Organisation.Type.other, False),
     ),
 )
 def test_reset_org_email_branding_to_govuk_successfully(

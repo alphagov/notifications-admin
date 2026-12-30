@@ -365,7 +365,7 @@ class Service(JSONModel):
 
     @property
     def shouldnt_use_govuk_as_sms_sender(self):
-        return self.organisation_type != Organisation.TYPE_CENTRAL
+        return self.organisation_type != Organisation.Type.central
 
     @cached_property
     def sms_senders(self):
@@ -521,7 +521,7 @@ class Service(JSONModel):
 
     @property
     def needs_to_change_email_branding(self):
-        return self.email_branding.is_govuk and self.organisation_type != Organisation.TYPE_CENTRAL
+        return self.email_branding.is_govuk and self.organisation_type != Organisation.Type.central
 
     @property
     def letter_branding_id(self):
@@ -540,10 +540,12 @@ class Service(JSONModel):
         return self._dict["organisation"]
 
     @property
-    def organisation_type(self):
+    def organisation_type(self) -> Organisation.Type | None:
         if self.organisation:
             return self.organisation.organisation_type
-        return self._dict["organisation_type"]
+        if self._dict["organisation_type"] is None:
+            return None
+        return Organisation.Type(self._dict["organisation_type"])
 
     @property
     def organisation_name(self):
@@ -553,7 +555,7 @@ class Service(JSONModel):
 
     @property
     def organisation_type_label(self):
-        if self.organisation_type == Organisation.TYPE_NHS_NOTIFY:
+        if self.organisation_type == Organisation.Type.nhs_notify:
             return Organisation.NHS_NOTIFY_TYPE_LABEL
 
         return Organisation.TYPE_LABELS.get(self.organisation_type)
@@ -637,8 +639,8 @@ class Service(JSONModel):
     @property
     def able_to_accept_agreement(self):
         if self.organisation_type in {
-            Organisation.TYPE_NHS_GP,
-            Organisation.TYPE_NHS_LOCAL,
+            Organisation.Type.nhs_gp,
+            Organisation.Type.nhs_local,
         }:
             return True
         if not self.organisation:
@@ -686,7 +688,7 @@ class Service(JSONModel):
     def can_use_govuk_branding(self):
         if self.organisation and self.organisation.email_branding:
             return False
-        return self.organisation_type == Organisation.TYPE_CENTRAL
+        return self.organisation_type == Organisation.Type.central
 
     def get_message_limit(self, notification_type):
         return getattr(self, f"{notification_type}_message_limit")

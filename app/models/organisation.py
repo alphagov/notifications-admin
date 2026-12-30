@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from enum import StrEnum, auto
 
 from flask import abort
 from werkzeug.utils import cached_property
@@ -16,38 +16,39 @@ from app.notify_client.organisations_api_client import organisations_client
 
 
 class Organisation(JSONModel):
-    TYPE_CENTRAL = "central"
-    TYPE_LOCAL = "local"
-    TYPE_NHS_CENTRAL = "nhs_central"
-    TYPE_NHS_LOCAL = "nhs_local"
-    TYPE_NHS_GP = "nhs_gp"
-    TYPE_NHS_NOTIFY = "nhs_notify"
-    TYPE_EMERGENCY_SERVICE = "emergency_service"
-    TYPE_SCHOOL_OR_COLLEGE = "school_or_college"
-    TYPE_OTHER = "other"
+    class Type(StrEnum):
+        central = auto()
+        local = auto()
+        nhs_central = auto()
+        nhs_local = auto()
+        nhs_gp = auto()
+        nhs_notify = auto()
+        emergency_service = auto()
+        school_or_college = auto()
+        other = auto()
 
     NHS_TYPES = (
-        TYPE_NHS_CENTRAL,
-        TYPE_NHS_LOCAL,
-        TYPE_NHS_GP,
-        TYPE_NHS_NOTIFY,
+        Type.nhs_central,
+        Type.nhs_local,
+        Type.nhs_gp,
+        Type.nhs_notify,
     )
 
     TYPES_WITH_NO_FREE_ALLOWANCE = (
-        TYPE_NHS_GP,
-        TYPE_NHS_NOTIFY,
+        Type.nhs_gp,
+        Type.nhs_notify,
     )
 
     # NHS_NOTIFY is excluded - it should not appear as an option for people to pick
     TYPE_LABELS = {
-        TYPE_CENTRAL: "Central government",
-        TYPE_LOCAL: "Local government",
-        TYPE_NHS_CENTRAL: "NHS – central government agency or public body",
-        TYPE_NHS_LOCAL: "NHS Trust or Integrated Care Board",
-        TYPE_NHS_GP: "GP surgery",
-        TYPE_EMERGENCY_SERVICE: "Emergency service",
-        TYPE_SCHOOL_OR_COLLEGE: "School or college",
-        TYPE_OTHER: "Other",
+        Type.central: "Central government",
+        Type.local: "Local government",
+        Type.nhs_central: "NHS – central government agency or public body",
+        Type.nhs_local: "NHS Trust or Integrated Care Board",
+        Type.nhs_gp: "GP surgery",
+        Type.emergency_service: "Emergency service",
+        Type.school_or_college: "School or college",
+        Type.other: "Other",
     }
 
     NHS_NOTIFY_ID = "477f8870-af2b-4b81-9a2c-1fad12028919"
@@ -56,7 +57,7 @@ class Organisation(JSONModel):
     name: str
     active: bool
     crown: bool | None
-    organisation_type: Any
+    organisation_type: Type | None
     letter_branding_id: UUIDStr | None
     email_branding_id: UUIDStr | None
     agreement_signed: bool | None
@@ -116,7 +117,7 @@ class Organisation(JSONModel):
 
     @property
     def organisation_type_label(self):
-        if self.organisation_type == self.TYPE_NHS_NOTIFY:
+        if self.organisation_type == self.Type.nhs_notify:
             return self.NHS_NOTIFY_TYPE_LABEL
 
         return self.TYPE_LABELS.get(self.organisation_type)
