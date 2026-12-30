@@ -4,3 +4,10 @@ exclude-newer = "7 days"
 
 [pip]
 generate-hashes = true
+
+
+# This section was automatically copied from uv-overrides.toml
+
+exclude-newer-package = {
+    notifications-python-client = "0 day"  # Can be removed after 06/01/2027
+}
