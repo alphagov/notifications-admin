@@ -224,7 +224,7 @@ class RequiredValidatorsMixin(Field):
     (which actually takes the validators and saves them)
     """
 
-    required_validators = []
+    required_validators: list[Callable] = []
 
     def __init__(self, *args, validators=None, **kwargs):
         if validators is None:
