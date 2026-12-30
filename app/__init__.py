@@ -165,6 +165,7 @@ from app.url_converters import (
     TemplatesViewEndpointConverter,
     TemplateTypeConverter,
     TicketTypeConverter,
+    TokenConverter,
 )
 from app.utils.user_id import get_user_id_from_flask_login_session
 
@@ -294,6 +295,7 @@ def init_app(application):
     application.url_map.converters["platform_admin_service_permission"] = PlatformAdminServicePermissionConverter
     application.url_map.converters["templates_endpoint"] = TemplatesViewEndpointConverter
     application.url_map.converters["welsh"] = LiteralWelshConverter
+    application.url_map.converters["token"] = TokenConverter
 
     # you can specify a default arg in a route decorator, that says "when you hit this route, populate the endpoint with
     # the following kwargs". However, if the `redirect_defaults` flag is set to its default value of true, we also

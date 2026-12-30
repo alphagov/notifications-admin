@@ -32,7 +32,7 @@ def verify(user_id, email_address):
     )
 
 
-@main.route("/verify-email/<string:token>")
+@main.route("/verify-email/<token:token>")
 def verify_email(token):
     try:
         token_data = check_token(

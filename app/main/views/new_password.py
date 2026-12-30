@@ -17,7 +17,7 @@ from app.models.user import User
 from app.utils.login import encrypt_new_password, log_in_user
 
 
-@main.route("/new-password/<path:token>", methods=["GET", "POST"])
+@main.route("/new-password/<token:token>", methods=["GET", "POST"])
 def new_password(token):
     try:
         token_data = check_token(

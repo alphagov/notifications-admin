@@ -47,6 +47,10 @@ class LiteralWelshConverter(BaseConverter):
     regex = "(?:welsh)"
 
 
+class TokenConverter(BaseConverter):
+    regex = r"([a-zA-Z0-9_.=-]+)"
+
+
 class Base64UUIDConverter(BaseConverter):
     def to_python(self, value):
         try:

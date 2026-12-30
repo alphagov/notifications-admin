@@ -100,7 +100,7 @@ def your_account_email_authenticate():
     )
 
 
-@main.route("/your-account/email/confirm/<string:token>", methods=["GET"])
+@main.route("/your-account/email/confirm/<token:token>", methods=["GET"])
 @user_is_logged_in
 def your_account_email_confirm(token):
     token_data = check_token(

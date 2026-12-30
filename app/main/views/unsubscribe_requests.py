@@ -90,7 +90,7 @@ def create_unsubscribe_request_report(service_id):
     )
 
 
-@main.route("/unsubscribe/<uuid:notification_id>/<string:token>", methods=["GET", "POST"])
+@main.route("/unsubscribe/<uuid:notification_id>/<token:token>", methods=["GET", "POST"])
 @hide_from_search_engines
 def unsubscribe(notification_id, token):
     if request.method == "POST":

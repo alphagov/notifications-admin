@@ -342,9 +342,13 @@ def test_routes_require_types(client_request):
         "template_type": ("template_type",),
         "notification_type": ("template_type",),
         "branding_type": ("branding_type",),
+        "token": ("token",),
     }
     for rule in current_app.url_map.iter_rules():
         for param in re.findall("<([^>]*)>", rule.rule):
+            if rule.rule == "/static/<path:filename>":
+                # We don’t control this one so must ignore it
+                continue
             if ":" not in param:
                 pytest.fail(f"Should be <type:{param}> in {rule.rule}, where type is template_type, uuid, etc")
             for partial_param, required_types in partial_param_name_to_types.items():

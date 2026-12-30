@@ -8,7 +8,7 @@ from app.models.service import Service
 from app.models.user import InvitedOrgUser, InvitedUser, OrganisationUsers, User, Users
 
 
-@main.route("/invitation/<string:token>")
+@main.route("/invitation/<token:token>")
 def accept_invite(token):
     invited_user = InvitedUser.from_token(token)
 
@@ -68,7 +68,7 @@ def accept_invite(token):
         return redirect(url_for("main.register_from_invite"))
 
 
-@main.route("/organisation-invitation/<string:token>")
+@main.route("/organisation-invitation/<token:token>")
 def accept_org_invite(token):
     invited_org_user = InvitedOrgUser.from_token(token)
 
