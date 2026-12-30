@@ -680,6 +680,11 @@ def init_jinja(application):
     )
     application.jinja_env.add_extension("jinja2.ext.do")
     application.jinja_env.undefined = NotifyJinjaUndefined
+    application.jinja_env.autoescape = jinja2.select_autoescape(
+        disabled_extensions=("txt", "md"),
+        default_for_string=True,
+        default=True,
+    )
 
 
 class NotifyJinjaUndefined(jinja2.Undefined):

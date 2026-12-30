@@ -134,7 +134,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
         self, service_id, service_name, to, check_if_unique: bool, unclear_service_name: bool
     ):
         body = render_template(
-            "partials/templates/notify-org-member-about-next-steps-of-go-live-request.md.jinja2",
+            "partials/templates/notify-org-member-about-next-steps-of-go-live-request.md",
             check_if_unique=check_if_unique,
             unclear_service_name=unclear_service_name,
         )
