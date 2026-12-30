@@ -3,7 +3,7 @@ import functools
 import pytest
 from flask import url_for
 
-from app.main.views.service_settings.index import PLATFORM_ADMIN_SERVICE_PERMISSIONS
+from app.main.views.service_settings.index import PLATFORM_ADMIN_SERVICE_PERMISSIONS_META
 from tests import organisation_json
 from tests.conftest import normalize_spaces
 
@@ -229,7 +229,7 @@ def test_normal_user_doesnt_see_any_platform_admin_settings(
     mock_get_service_data_retention,
 ):
     page = client_request.get("main.service_settings", service_id=service_one["id"])
-    platform_admin_settings = [permission["title"] for permission in PLATFORM_ADMIN_SERVICE_PERMISSIONS.values()]
+    platform_admin_settings = [permission["title"] for permission in PLATFORM_ADMIN_SERVICE_PERMISSIONS_META.values()]
 
     for permission in platform_admin_settings:
         assert permission not in page

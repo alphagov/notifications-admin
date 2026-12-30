@@ -159,7 +159,10 @@ from app.url_converters import (
     BrandingTypeConverter,
     DailyLimitTypeConverter,
     LetterFileExtensionConverter,
+    LiteralWelshConverter,
+    PlatformAdminServicePermissionConverter,
     SimpleDateTypeConverter,
+    TemplatesViewEndpointConverter,
     TemplateTypeConverter,
     TicketTypeConverter,
 )
@@ -288,6 +291,9 @@ def init_app(application):
     application.url_map.converters["letter_file_extension"] = LetterFileExtensionConverter
     application.url_map.converters["simple_date"] = SimpleDateTypeConverter
     application.url_map.converters["base64_uuid"] = Base64UUIDConverter
+    application.url_map.converters["platform_admin_service_permission"] = PlatformAdminServicePermissionConverter
+    application.url_map.converters["templates_endpoint"] = TemplatesViewEndpointConverter
+    application.url_map.converters["welsh"] = LiteralWelshConverter
 
     # you can specify a default arg in a route decorator, that says "when you hit this route, populate the endpoint with
     # the following kwargs". However, if the `redirect_defaults` flag is set to its default value of true, we also

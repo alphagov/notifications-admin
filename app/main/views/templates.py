@@ -546,10 +546,10 @@ def _get_template_copy_name(template, existing_templates):
 
 
 @main.route(
-    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<string:return_to>",
+    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<templates_endpoint:return_to>",
 )
 @main.route(
-    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<string:return_to>/<uuid:template_id>",
+    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<templates_endpoint:return_to>/<uuid:template_id>",
 )
 @user_has_permissions("manage_templates")
 def action_blocked(service_id, notification_type, return_to, template_id=None):
@@ -730,15 +730,12 @@ def abort_for_unauthorised_bilingual_letters_or_invalid_options(language: str | 
     if template.template_type != "letter":
         abort(404)
 
-    if language.lower() != "welsh":
-        abort(404)
-
     if template._template["letter_languages"] != LetterLanguageOptions.welsh_then_english.value:
         abort(404)
 
 
 @main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit", methods=["GET", "POST"])
-@main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit/<string:language>", methods=["GET", "POST"])
+@main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit/<welsh:language>", methods=["GET", "POST"])
 @user_has_permissions("manage_templates")
 def edit_service_template(service_id, template_id, language=None):
     template = current_service.get_template_with_user_permission_or_403(template_id, current_user)

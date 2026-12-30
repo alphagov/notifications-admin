@@ -23,7 +23,7 @@ from app import (
     organisations_client,
     service_api_client,
 )
-from app.constants import SIGN_IN_METHOD_TEXT_OR_EMAIL
+from app.constants import SIGN_IN_METHOD_TEXT_OR_EMAIL, PlatformAdminServicePermissions
 from app.event_handlers import Events
 from app.extensions import redis_client
 from app.main import json_updates, main
@@ -73,16 +73,20 @@ from app.utils import DELIVERED_STATUSES, FAILURE_STATUSES, SENDING_STATUSES
 from app.utils.services import service_has_or_is_expected_to_send_x_or_more_notifications
 from app.utils.user import user_has_permissions, user_is_platform_admin
 
-PLATFORM_ADMIN_SERVICE_PERMISSIONS = {
-    "inbound_sms": {"title": "Receive inbound SMS", "requires": "sms", "endpoint": ".service_set_inbound_number"},
-    "email_auth": {"title": "Email authentication"},
-    "sms_to_uk_landlines": {"title": "Sending SMS to UK landlines"},
-    "block_ofcom_protected_block": {"title": "Block sending to ofcom protected range"},
-}
-
 THANKS_FOR_BRANDING_REQUEST_MESSAGE = (
     "Thanks for your branding request. We’ll get back to you by the end of the next working day."
 )
+
+PLATFORM_ADMIN_SERVICE_PERMISSIONS_META = {
+    PlatformAdminServicePermissions.inbound_sms: {
+        "title": "Receive inbound SMS",
+        "requires": "sms",
+        "endpoint": ".service_set_inbound_number",
+    },
+    PlatformAdminServicePermissions.email_auth: {"title": "Email authentication"},
+    PlatformAdminServicePermissions.sms_to_uk_landlines: {"title": "Sending SMS to UK landlines"},
+    PlatformAdminServicePermissions.block_ofcom_protected_block: {"title": "Block sending to ofcom protected range"},
+}
 
 
 @main.route("/services/<uuid:service_id>/service-settings")
@@ -90,7 +94,7 @@ THANKS_FOR_BRANDING_REQUEST_MESSAGE = (
 def service_settings(service_id):
     return render_template(
         "views/service-settings.html",
-        service_permissions=PLATFORM_ADMIN_SERVICE_PERMISSIONS,
+        service_permissions=PLATFORM_ADMIN_SERVICE_PERMISSIONS_META,
     )
 
 
@@ -266,13 +270,13 @@ def service_switch_count_as_live(service_id):
     )
 
 
-@main.route("/services/<uuid:service_id>/service-settings/permissions/<string:permission>", methods=["GET", "POST"])
+@main.route(
+    "/services/<uuid:service_id>/service-settings/permissions/<platform_admin_service_permission:permission>",
+    methods=["GET", "POST"],
+)
 @user_is_platform_admin
-def service_set_permission(service_id, permission):
-    if permission not in PLATFORM_ADMIN_SERVICE_PERMISSIONS:
-        abort(404)
-
-    title = PLATFORM_ADMIN_SERVICE_PERMISSIONS[permission]["title"]
+def service_set_permission(service_id, permission: PlatformAdminServicePermissions):
+    title = PLATFORM_ADMIN_SERVICE_PERMISSIONS_META[permission]["title"]
     form = OnOffSettingForm(name=title, enabled=current_service.has_permission(permission))
 
     if form.validate_on_submit():

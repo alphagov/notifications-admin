@@ -2,6 +2,7 @@ from flask import abort
 from notifications_utils.base64_uuid import base64_to_uuid, uuid_to_base64
 from werkzeug.routing import BaseConverter, ValidationError
 
+from app.constants import PlatformAdminServicePermissions
 from app.models.feedback import PROBLEM_TICKET_TYPE, QUESTION_TICKET_TYPE
 from app.models.service import Service
 
@@ -32,6 +33,18 @@ class LetterFileExtensionConverter(BaseConverter):
 
 class SimpleDateTypeConverter(BaseConverter):
     regex = r"([12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))"
+
+
+class PlatformAdminServicePermissionConverter(BaseConverter):
+    regex = f"(?:{'|'.join(PlatformAdminServicePermissions)})"
+
+
+class TemplatesViewEndpointConverter(BaseConverter):
+    regex = "(?:add_new_template|templates|view_template)"
+
+
+class LiteralWelshConverter(BaseConverter):
+    regex = "(?:welsh)"
 
 
 class Base64UUIDConverter(BaseConverter):
