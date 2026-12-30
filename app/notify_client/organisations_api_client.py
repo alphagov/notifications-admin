@@ -1,5 +1,6 @@
 from contextvars import ContextVar
 from itertools import chain
+from urllib.parse import quote_plus
 
 from flask import current_app, render_template
 from notifications_python_client.errors import HTTPError
@@ -31,7 +32,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
     def get_organisation_by_domain(self, domain):
         try:
             return self.get(
-                url=f"/organisations/by-domain?domain={domain}",
+                url=f"/organisations/by-domain?domain={quote_plus(domain)}",
             )
         except HTTPError as error:
             if error.status_code == 404:
@@ -39,7 +40,7 @@ class OrganisationsClient(NotifyAdminAPIClient):
             raise error
 
     def search(self, name):
-        return self.get(f"/organisations/search?name={name}")
+        return self.get(f"/organisations/search?name={quote_plus(name)}")
 
     @cache.delete("organisations")
     def create_organisation(self, name, crown, organisation_type, agreement_signed):

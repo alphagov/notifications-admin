@@ -3,6 +3,7 @@ from contextvars import ContextVar
 from flask import current_app
 from notifications_python_client.errors import HTTPError
 from notifications_utils.local_vars import LazyLocalGetter
+from notifications_utils.url_safe_token import disallowed_characters_re
 from werkzeug.local import LocalProxy
 
 from app import memo_resetters
@@ -12,6 +13,8 @@ from app.utils.types import UUID_
 
 class UnsubscribeApiClient(NotifyAdminAPIClient):
     def unsubscribe(self, notification_id, token):
+        if disallowed_characters_re.search(token):
+            raise ValueError(f"Disallowed character found in token {token!r}")
         try:
             self.post(f"/unsubscribe/{UUID_(notification_id)}/{token}", None)
         except HTTPError as e:

@@ -1,4 +1,5 @@
 from contextvars import ContextVar
+from urllib.parse import quote_plus
 
 from flask import current_app
 from notifications_utils.local_vars import LazyLocalGetter
@@ -16,7 +17,9 @@ class ReportRequestClient(NotifyAdminAPIClient):
         return report_request
 
     def create_report_request(self, service_id, report_type, data):
-        response = self.post(url=f"/service/{UUID_(service_id)}/report-request?report_type={report_type}", data=data)
+        response = self.post(
+            url=f"/service/{UUID_(service_id)}/report-request?report_type={quote_plus(report_type)}", data=data
+        )
 
         return response["data"]["id"]
 

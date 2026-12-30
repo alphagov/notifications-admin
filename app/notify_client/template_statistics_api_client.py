@@ -25,7 +25,9 @@ class TemplateStatisticsApiClient(NotifyAdminAPIClient):
         return self.get(url=f"/service/{UUID_(service_id)}/template-statistics/live", params=params)["data"]
 
     def get_monthly_template_usage_for_service(self, service_id, year):
-        return self.get(url=f"/service/{UUID_(service_id)}/notifications/templates_usage/monthly?year={year}")["stats"]
+        return self.get(url=f"/service/{UUID_(service_id)}/notifications/templates_usage/monthly?year={int(year)}")[
+            "stats"
+        ]
 
     def get_last_used_date_for_template(self, service_id, template_id):
         return self.get(url=f"/service/{UUID_(service_id)}/template-statistics/last-used/{UUID_(template_id)}")[
