@@ -134,7 +134,6 @@ EXCLUDED_ENDPOINTS = set(
             "change_data_retention_period",
             "change_email_validation",
             "manage_a_template_email_file",
-            "error",
             "estimate_usage",
             "feedback",
             "feedback_guidance_ticket_type",
