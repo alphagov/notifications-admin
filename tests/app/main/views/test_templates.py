@@ -2269,6 +2269,15 @@ def test_dont_show_preview_letter_templates_for_bad_filetype(
     assert mock_get_service_template.called is False
 
 
+def test_letter_branding_preview_image_requires_auth(client_request):
+    client_request.logout()
+    client_request.get(
+        "no_cookie.letter_branding_preview_image",
+        filename="example",
+        _expected_redirect="/sign-in?next=/templates/letter-preview-image/example",
+    )
+
+
 def test_letter_branding_preview_image(
     client_request,
     mock_onwards_request_headers,
