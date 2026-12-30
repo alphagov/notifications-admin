@@ -14,7 +14,7 @@ pyexcel-io~=0.6
 pyexcel-xls~=0.7
 pyexcel-odsr~=0.6
 
-notifications-python-client~=12.1
+notifications-python-client
 # currently locked at v1 until this card is played: https://trello.com/c/V1pA36gF/560-bump-fido2-to-v2
 fido2~=1.1
 

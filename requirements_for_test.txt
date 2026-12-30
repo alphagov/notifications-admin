@@ -1456,8 +1456,8 @@ mypy-extensions==1.2.0 \
     # via
     #   librt
     #   mypy
-notifications-python-client==12.2.0 \
-    --hash=sha256:5552f83d26ca0bba2b69b8477c8db691645bfd53fd6e591421318c81fa077b7a
+notifications-python-client==14.0.0 \
+    --hash=sha256:74886f08daf20a174f918912d9c69564d2c8fe0318bc7d51f636d409b7e1c284
     # via -r requirements.txt
 notifications-utils @ git+https://github.com/alphagov/notifications-utils.git@e60fe62fe6dcf1100d06aefcd076348bccbf2b72
     # via -r requirements.txt
