@@ -1,6 +1,5 @@
 from flask import (
     Blueprint,
-    abort,
     current_app,
     make_response,
     redirect,
@@ -37,13 +36,6 @@ def index():
         counts=status_api_client.get_count_of_live_services_and_organisations(),
         letter_rates=LetterRates().rates,
     )
-
-
-@main.route("/error/<int:status_code>")
-def error(status_code):
-    if status_code >= 500:
-        abort(404)
-    abort(status_code)
 
 
 @main.route("/cookies")
