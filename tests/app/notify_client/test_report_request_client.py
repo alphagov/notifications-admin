@@ -28,3 +28,17 @@ def test_create_report_request(mocker):
         url=f"/service/{uuid_a_str}/report-request?report_type={report_type}", data=test_data
     )
     assert report_id
+
+
+def test_create_report_request_bad_report_type(mocker):
+    report_type = "foo&mischief=maximum"
+    test_data = {"key": "value"}
+    mock_post = mocker.patch("app.notify_client.report_request_api_client.ReportRequestClient.post")
+
+    client = ReportRequestClient(mocker.MagicMock())
+    report_id = client.create_report_request(uuid_A_str, report_type, test_data)
+
+    mock_post.assert_called_once_with(
+        url=f"/service/{uuid_a_str}/report-request?report_type=foo%26mischief%3Dmaximum", data=test_data
+    )
+    assert report_id
