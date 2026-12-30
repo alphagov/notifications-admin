@@ -78,7 +78,7 @@ from app.utils.user import user_has_permissions
 
 
 def get_template_form(
-    template_type: Literal["email", "sms", "letter"],
+    template_type: Service.TemplateType | Service.TemplateTypeLiteral,
     email_file_filenames=None,
     language: Literal["welsh"] | None = None,
 ):

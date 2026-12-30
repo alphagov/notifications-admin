@@ -78,9 +78,9 @@ def test_service_without_organisation_doesnt_need_org_api(notify_admin, mocker, 
 
 
 def test_bad_permission_raises(service_one):
-    with pytest.raises(KeyError) as e:
+    with pytest.raises(ValueError) as e:
         Service(service_one).has_permission("foo")
-    assert str(e.value) == "'foo is not a service permission'"
+    assert str(e.value) == "'foo' is not a valid Service.Permission"
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ def test_get_consistent_data_retention_period(
 
 
 def test_no_duplicate_service_permissions():
-    assert len(set(Service.ALL_PERMISSIONS)) == len(Service.ALL_PERMISSIONS), "Duplicate permissions"
+    assert len(set(Service.Permission)) == len(Service.Permission), "Duplicate permissions"
 
 
 def test_update_status_with_no_permissions_to_remove(notify_admin, service_one, mocker):

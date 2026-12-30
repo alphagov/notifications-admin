@@ -472,9 +472,11 @@ class ServiceAPIClient(NotifyAdminAPIClient):
 
     @cache.delete("service-{service_id}-data-retention")
     def set_service_data_retention(self, service_id, days_of_retention):
+        from app.models.service import Service
+
         current_retention = self.get_service_data_retention(service_id)
 
-        for notification_type in ["email", "sms", "letter"]:
+        for notification_type in Service.TemplateType:
             retention = next(
                 filter(lambda retention: retention["notification_type"] == notification_type, current_retention), None
             )

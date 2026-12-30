@@ -1,6 +1,7 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import datetime
-from typing import Any
+from enum import StrEnum, auto
+from typing import Any, Literal
 
 from flask import abort, current_app
 from notifications_utils.serialised_model import SerialisedModelCollection
@@ -64,13 +65,33 @@ class Service(JSONModel):
 
     __sort_attribute__ = "name"
 
-    TEMPLATE_TYPES: tuple[str, ...] = (
+    class TemplateType(StrEnum):
+        email = auto()
+        sms = auto()
+        letter = auto()
+
+    type TemplateTypeLiteral = Literal[
         "email",
         "sms",
         "letter",
-    )
+    ]
 
-    ALL_PERMISSIONS: Sequence[str] = TEMPLATE_TYPES + (
+    class Permission(StrEnum):
+        email = auto()
+        sms = auto()
+        letter = auto()
+        edit_folder_permissions = auto()
+        email_auth = auto()
+        inbound_sms = auto()
+        international_letters = auto()
+        international_sms = auto()
+        sms_to_uk_landlines = auto()
+        block_ofcom_protected_block = auto()
+
+    type PermissionLiteral = Literal[
+        "email",
+        "sms",
+        "letter",
         "edit_folder_permissions",
         "email_auth",
         "inbound_sms",
@@ -78,15 +99,15 @@ class Service(JSONModel):
         "international_sms",
         "sms_to_uk_landlines",
         "block_ofcom_protected_block",
-    )
+    ]
 
     @classmethod
     def from_id(cls, service_id):
         return cls(service_api_client.get_service(service_id)["data"])
 
     @property
-    def _permissions(self):
-        return self._dict.get("permissions", self.TEMPLATE_TYPES)
+    def _permissions(self) -> list[Permission]:
+        return self._dict.get("permissions", list(self.TemplateType))
 
     @property
     def permissions(self):
@@ -121,11 +142,13 @@ class Service(JSONModel):
     def update_count_as_live(self, count_as_live):
         return service_api_client.update_count_as_live(self.id, count_as_live=count_as_live)
 
-    def update_status(self, live, permissions_to_remove=None):
+    def update_status(self, live, permissions_to_remove: Sequence[Permission | PermissionLiteral] | None = None):
         original_permissions = set(self._permissions)
 
         if permissions_to_remove:
-            updated_permissions = original_permissions - set(permissions_to_remove)
+            updated_permissions = original_permissions - {
+                self.Permission(permission) for permission in permissions_to_remove
+            }
 
             return service_api_client.update_status(
                 self.id,
@@ -138,21 +161,23 @@ class Service(JSONModel):
             live=live,
         )
 
-    def switch_permission(self, permission):
+    def switch_permission(self, permission: Permission | PermissionLiteral):
         return self.force_permission(
-            permission,
+            self.Permission(permission),
             on=not self.has_permission(permission),
         )
 
-    def force_permission(self, permission, on=False):
-        permissions, permission = set(self._permissions), {permission}
+    def force_permission(self, permission: Permission | PermissionLiteral, on=False):
+        permission = self.Permission(permission)
+
+        permissions, permission_set = set(self._permissions), {permission}
 
         return self.update_permissions(
-            permissions | permission if on else permissions - permission,
+            permissions | permission_set if on else permissions - permission_set,
         )
 
-    def update_permissions(self, permissions):
-        return self.update(permissions=list(permissions))
+    def update_permissions(self, permissions: Collection[Permission | PermissionLiteral]):
+        return self.update(permissions=[self.Permission(permission) for permission in permissions])
 
     @property
     def trial_mode(self):
@@ -162,10 +187,8 @@ class Service(JSONModel):
     def live(self):
         return not self.trial_mode
 
-    def has_permission(self, permission):
-        if permission not in self.ALL_PERMISSIONS:
-            raise KeyError(f"{permission} is not a service permission")
-        return permission in self._permissions
+    def has_permission(self, permission: Permission | PermissionLiteral):
+        return self.Permission(permission) in self._permissions
 
     def get_page_of_jobs(self, page):
         return PaginatedJobs(self.id, page=page)
@@ -272,14 +295,17 @@ class Service(JSONModel):
 
         return template_folder
 
-    def get_template_with_user_permission_or_403(self, template_id, user, must_be_of_type=None, **kwargs):
+    def get_template_with_user_permission_or_403(
+        self,
+        template_id,
+        user,
+        must_be_of_type: TemplateType | TemplateTypeLiteral | None = None,
+        **kwargs,
+    ):
         template = self.get_template(template_id, **kwargs)
         self.get_template_folder_with_user_permission_or_403(template.get_raw("folder"), user)
 
-        if must_be_of_type not in {None} | set(self.TEMPLATE_TYPES):
-            raise ValueError(f"{must_be_of_type} is not a valid template type")
-
-        if must_be_of_type and template.template_type != must_be_of_type:
+        if must_be_of_type is not None and template.template_type != self.TemplateType(must_be_of_type):
             abort(404)
 
         return template
@@ -293,8 +319,10 @@ class Service(JSONModel):
         )
 
     @property
-    def available_template_types(self):
-        return list(filter(self.has_permission, self.TEMPLATE_TYPES))
+    def available_template_types(self) -> list[TemplateType]:
+        return [
+            template_type for template_type in self.TemplateType if self.has_permission(self.Permission(template_type))
+        ]
 
     @property
     def has_templates(self):
@@ -311,16 +339,18 @@ class Service(JSONModel):
     def has_estimated_usage(self):
         return any(self.volumes_by_channel.values())
 
-    def has_templates_of_type(self, template_type):
-        return any(template for template in self.all_templates if template["template_type"] == template_type)
+    def has_templates_of_type(self, template_type: TemplateType | TemplateTypeLiteral) -> bool:
+        return any(
+            template for template in self.all_templates if template["template_type"] == self.TemplateType(template_type)
+        )
 
     @property
     def has_email_templates(self):
-        return self.has_templates_of_type("email")
+        return self.has_templates_of_type(self.TemplateType.email)
 
     @property
     def has_sms_templates(self):
-        return self.has_templates_of_type("sms")
+        return self.has_templates_of_type(self.TemplateType.sms)
 
     @property
     def intending_to_send_email(self):
@@ -459,7 +489,7 @@ class Service(JSONModel):
 
     @property
     def volumes_by_channel(self):
-        return {channel: getattr(self, f"volume_{channel}") for channel in ("email", "sms", "letter")}
+        return {channel: getattr(self, f"volume_{channel}") for channel in self.TemplateType}
 
     @property
     def go_live_checklist_completed(self):
@@ -497,7 +527,7 @@ class Service(JSONModel):
     def get_data_retention_item(self, id):
         return next((dr for dr in self.data_retention if dr["id"] == id), None)
 
-    def get_days_of_retention(self, notification_type):
+    def get_days_of_retention(self, notification_type: TemplateType | TemplateTypeLiteral):
         return next((dr for dr in self.data_retention if dr["notification_type"] == notification_type), {}).get(
             "days_of_retention", current_app.config["ACTIVITY_STATS_LIMIT_DAYS"]
         )
@@ -505,11 +535,11 @@ class Service(JSONModel):
     def get_consistent_data_retention_period(self) -> int | None:
         """If the service's data retention periods are all the same, returns that period. Otherwise returns None."""
         consistent_data_retention = (
-            self.get_days_of_retention("email")
-            == self.get_days_of_retention("sms")
-            == self.get_days_of_retention("letter")
+            self.get_days_of_retention(self.TemplateType.email)
+            == self.get_days_of_retention(self.TemplateType.sms)
+            == self.get_days_of_retention(self.TemplateType.letter)
         )
-        return self.get_days_of_retention("email") if consistent_data_retention else None
+        return self.get_days_of_retention(self.TemplateType.email) if consistent_data_retention else None
 
     @property
     def email_branding_id(self):
