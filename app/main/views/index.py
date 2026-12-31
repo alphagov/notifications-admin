@@ -507,7 +507,7 @@ REDIRECTS = {
     "/user-profile/disable-platform-admin-view": "main.your_account_disable_platform_admin_view",
     "/user-profile/email": "main.your_account_email",
     "/user-profile/email/authenticate": "main.your_account_email_authenticate",
-    "/user-profile/email/confirm/<string:token>": "main.your_account_email_confirm",
+    "/user-profile/email/confirm/<token:token>": "main.your_account_email_confirm",
     "/user-profile/get-emails-about-new-features": "main.your_account_get_emails_about_new_features",
     "/user-profile/mobile-number": "main.your_account_mobile_number",
     "/user-profile/mobile-number/authenticate": "main.your_account_mobile_number_authenticate",

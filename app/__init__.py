@@ -159,9 +159,14 @@ from app.url_converters import (
     BrandingTypeConverter,
     DailyLimitTypeConverter,
     LetterFileExtensionConverter,
+    LiteralWelshConverter,
+    PlatformAdminServicePermissionConverter,
     SimpleDateTypeConverter,
+    TemplatesViewEndpointConverter,
     TemplateTypeConverter,
+    TemporaryLetterBrandingFilename,
     TicketTypeConverter,
+    TokenConverter,
 )
 from app.utils.user_id import get_user_id_from_flask_login_session
 
@@ -288,6 +293,11 @@ def init_app(application):
     application.url_map.converters["letter_file_extension"] = LetterFileExtensionConverter
     application.url_map.converters["simple_date"] = SimpleDateTypeConverter
     application.url_map.converters["base64_uuid"] = Base64UUIDConverter
+    application.url_map.converters["platform_admin_service_permission"] = PlatformAdminServicePermissionConverter
+    application.url_map.converters["templates_endpoint"] = TemplatesViewEndpointConverter
+    application.url_map.converters["welsh"] = LiteralWelshConverter
+    application.url_map.converters["token"] = TokenConverter
+    application.url_map.converters["temporary_letter_branding_filename"] = TemporaryLetterBrandingFilename
 
     # you can specify a default arg in a route decorator, that says "when you hit this route, populate the endpoint with
     # the following kwargs". However, if the `redirect_defaults` flag is set to its default value of true, we also

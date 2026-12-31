@@ -42,7 +42,6 @@ from app.main import main, no_cookie
 from app.main.forms import (
     CopyTemplateForm,
     EmailTemplateForm,
-    FieldWithNoneOption,
     LetterTemplateForm,
     LetterTemplateLanguagesForm,
     LetterTemplatePostageForm,
@@ -275,27 +274,14 @@ def view_letter_template_preview(service_id, template_id, filetype):
 
 
 @no_cookie.route("/templates/letter-preview-image")
-@no_cookie.route("/templates/letter-preview-image/<string:filename>")
-def letter_branding_preview_image(filename=None):
+@no_cookie.route("/templates/letter-preview-image/<uuid:branding_style>")
+@no_cookie.route("/templates/letter-preview-image/<temporary_letter_branding_filename:filename>")
+def letter_branding_preview_image(filename=None, branding_style=None):
 
     if not current_user.is_authenticated:
         return current_app.login_manager.unauthorized()
 
-    branding_style = request.args.get("branding_style")
-
-    if branding_style == FieldWithNoneOption.NONE_OPTION_VALUE:
-        branding_style = None
-    if filename == FieldWithNoneOption.NONE_OPTION_VALUE:
-        filename = None
-
     if branding_style:
-        if filename:
-            abort(400, "Cannot provide both branding_style and filename")
-        try:
-            uuid.UUID(branding_style)
-        except (ValueError, AttributeError):
-            abort(404)
-
         filename = letter_branding_client.get_letter_branding(branding_style)["filename"]
 
     template = {
@@ -546,10 +532,10 @@ def _get_template_copy_name(template, existing_templates):
 
 
 @main.route(
-    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<string:return_to>",
+    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<templates_endpoint:return_to>",
 )
 @main.route(
-    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<string:return_to>/<uuid:template_id>",
+    "/services/<uuid:service_id>/templates/action-blocked/<template_type:notification_type>/<templates_endpoint:return_to>/<uuid:template_id>",
 )
 @user_has_permissions("manage_templates")
 def action_blocked(service_id, notification_type, return_to, template_id=None):
@@ -730,15 +716,12 @@ def abort_for_unauthorised_bilingual_letters_or_invalid_options(language: str | 
     if template.template_type != "letter":
         abort(404)
 
-    if language.lower() != "welsh":
-        abort(404)
-
     if template._template["letter_languages"] != LetterLanguageOptions.welsh_then_english.value:
         abort(404)
 
 
 @main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit", methods=["GET", "POST"])
-@main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit/<string:language>", methods=["GET", "POST"])
+@main.route("/services/<uuid:service_id>/templates/<uuid:template_id>/edit/<welsh:language>", methods=["GET", "POST"])
 @user_has_permissions("manage_templates")
 def edit_service_template(service_id, template_id, language=None):
     template = current_service.get_template_with_user_permission_or_403(template_id, current_user)

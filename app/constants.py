@@ -35,6 +35,13 @@ REPORT_REQUEST_MAX_NOTIFICATIONS = 800_000
 API_KEY_USAGE_START_DATE = datetime(2026, 10, 15, 12, 0, 0, tzinfo=UTC)
 
 
+class PlatformAdminServicePermissions(enum.StrEnum):
+    inbound_sms = enum.auto()
+    email_auth = enum.auto()
+    sms_to_uk_landlines = enum.auto()
+    block_ofcom_protected_block = enum.auto()
+
+
 # Language options supported for bilingual letter templates
 class LetterLanguageOptions(enum.StrEnum):
     english = "english"
