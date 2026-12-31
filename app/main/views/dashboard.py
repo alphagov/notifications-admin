@@ -22,6 +22,7 @@ from app.formatters import format_date_numeric, format_datetime_numeric, format_
 from app.main import json_updates, main
 from app.main.forms import SearchNotificationsForm
 from app.models.notification import InboundSMSMessages, InterruptibleNotifications
+from app.models.service import Service
 from app.statistics_utils import get_formatted_percentage
 from app.utils import (
     DELIVERED_STATUSES,
@@ -378,7 +379,7 @@ def _get_notifications_dashboard_partials_data(service_id, message_type):
 def get_status_filters(service, message_type, statistics, search_query):
     if message_type is None:
         stats = {
-            key: sum(statistics[message_type][key] for message_type in {"email", "sms", "letter"})
+            key: sum(statistics[message_type][key] for message_type in Service.TemplateType)
             for key in {"requested", "delivered", "failed"}
         }
     else:

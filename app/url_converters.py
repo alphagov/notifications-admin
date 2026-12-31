@@ -11,7 +11,7 @@ class AgreementTypeConverter(BaseConverter):
 
 
 class TemplateTypeConverter(BaseConverter):
-    regex = f"(?:{'|'.join(Service.TEMPLATE_TYPES)})"
+    regex = f"(?:{'|'.join(Service.TemplateType)})"
 
 
 class BrandingTypeConverter(BaseConverter):
@@ -19,7 +19,7 @@ class BrandingTypeConverter(BaseConverter):
 
 
 class DailyLimitTypeConverter(BaseConverter):
-    regex = f"(?:{'|'.join(Service.TEMPLATE_TYPES)}|international_sms)"
+    regex = f"(?:{'|'.join(Service.TemplateType)}|international_sms)"
 
 
 class TicketTypeConverter(BaseConverter):

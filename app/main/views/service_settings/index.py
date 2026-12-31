@@ -68,6 +68,7 @@ from app.models.branding import (
 )
 from app.models.letter_rates import LetterRates
 from app.models.organisation import Organisation
+from app.models.service import Service
 from app.models.sms_rate import SMSRate
 from app.utils import DELIVERED_STATUSES, FAILURE_STATUSES, SENDING_STATUSES
 from app.utils.services import service_has_or_is_expected_to_send_x_or_more_notifications
@@ -228,7 +229,7 @@ def service_switch_live(service_id):
     form = OnOffSettingForm(name="Make service live", enabled=not current_service.trial_mode)
 
     if form.validate_on_submit():
-        permissions_to_remove = []
+        permissions_to_remove: list[Service.TemplateTypeLiteral] = []
 
         if not current_service.has_email_templates and not bool(current_service.volume_email):
             permissions_to_remove.append("email")
@@ -798,7 +799,7 @@ def service_set_channel(service_id, channel):
 @main.route("/services/<uuid:service_id>/service-settings/set-email/on", methods=["POST"])
 @user_has_permissions("manage_service")
 def enable_email_channel(service_id):
-    channel = "email"
+    channel = Service.Permission.email
 
     if current_service.has_email_reply_to_address and current_service.confirmed_email_sender_name:
         current_service.force_permission(channel, on=True)
@@ -820,7 +821,7 @@ def enable_email_channel(service_id):
 @main.route("/services/<uuid:service_id>/service-settings/set-sms/on", methods=["POST"])
 @user_has_permissions("manage_service")
 def enable_sms_channel(service_id):
-    channel = "sms"
+    channel = Service.Permission.sms
 
     needs_to_change_sms_sender = (
         current_service.shouldnt_use_govuk_as_sms_sender and current_service.sms_sender_is_govuk

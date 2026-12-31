@@ -3,6 +3,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from app import current_service, current_user, organisations_client
 from app.main import main
 from app.main.forms import OnOffSettingForm, ServiceEligibleForFreeAllowanceForm, ServiceGoLiveDecisionForm
+from app.models.service import Service
 from app.utils.user import user_has_permissions
 
 
@@ -217,7 +218,7 @@ def org_member_make_service_live_decision(service_id):
                 "default",
             )
 
-        permissions_to_remove = []
+        permissions_to_remove: list[Service.Permission] = []
 
         if not current_service.has_email_templates and not bool(current_service.volume_email):
             permissions_to_remove.append("email")
