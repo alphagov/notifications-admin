@@ -6,12 +6,6 @@ from uuid import UUID
 from notifications_utils.serialised_model import SerialisedModel, SerialisedModelCollection
 from notifications_utils.template import Template
 
-_NON_COERCIBLE_TYPES = {
-    # These are types for which we assume the field already contains
-    # the correct type and therefore do not need coercion
-    Template,
-}
-
 
 class UUIDStr(str):
     def __new__(self, value):
@@ -73,6 +67,14 @@ class JSONModel(SerialisedModel, ABC):
         if isclass(type_) and _NON_COERCIBLE_TYPES.intersection(type_.mro()):
             return self._dict[property]
         return super().coerce_value_to_type(property, value, type_)
+
+
+_NON_COERCIBLE_TYPES = {
+    # These are types for which we assume the field already contains
+    # the correct type and therefore do not need coercion
+    Template,
+    JSONModel,
+}
 
 
 class ModelList(SerialisedModelCollection):
