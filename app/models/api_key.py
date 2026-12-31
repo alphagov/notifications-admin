@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from enum import StrEnum, auto
 
 from flask import abort
 from werkzeug.utils import cached_property
@@ -8,19 +9,20 @@ from app.notify_client.api_key_api_client import api_key_api_client
 
 
 class APIKey(JSONModel):
+    class Type(StrEnum):
+        # must match key types in notifications-api/app/models.py
+        normal = auto()
+        team = auto()
+        test = auto()
+
     created_at: datetime
     created_by: UUIDStr
     expiry_date: datetime | None
-    key_type: str
+    key_type: Type
     last_used: datetime | None
     name: str
 
     __sort_attribute__ = "name"
-
-    # must match key types in notifications-api/app/models.py
-    TYPE_NORMAL = "normal"
-    TYPE_TEAM = "team"
-    TYPE_TEST = "test"
 
     @classmethod
     def create(cls, service_id, name, key_type):
