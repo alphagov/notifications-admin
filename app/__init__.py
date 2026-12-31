@@ -164,6 +164,7 @@ from app.url_converters import (
     SimpleDateTypeConverter,
     TemplatesViewEndpointConverter,
     TemplateTypeConverter,
+    TemporaryLetterBrandingFilename,
     TicketTypeConverter,
     TokenConverter,
 )
@@ -296,6 +297,7 @@ def init_app(application):
     application.url_map.converters["templates_endpoint"] = TemplatesViewEndpointConverter
     application.url_map.converters["welsh"] = LiteralWelshConverter
     application.url_map.converters["token"] = TokenConverter
+    application.url_map.converters["temporary_letter_branding_filename"] = TemporaryLetterBrandingFilename
 
     # you can specify a default arg in a route decorator, that says "when you hit this route, populate the endpoint with
     # the following kwargs". However, if the `redirect_defaults` flag is set to its default value of true, we also

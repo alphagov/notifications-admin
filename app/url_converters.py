@@ -51,6 +51,11 @@ class TokenConverter(BaseConverter):
     regex = r"([a-zA-Z0-9_.=-]+)"
 
 
+class TemporaryLetterBrandingFilename(BaseConverter):
+    # Equivalent to "temp-<uuid4>"
+    regex = r"(temp-[0-9a-f]{8}\-[0-9a-f]{4}\-[0-9a-f]{4}\-[89ab][0-9a-f]{3}\-[0-9a-f]{12})"
+
+
 class Base64UUIDConverter(BaseConverter):
     def to_python(self, value):
         try:

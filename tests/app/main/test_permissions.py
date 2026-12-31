@@ -351,6 +351,8 @@ def test_routes_require_types(client_request):
                 continue
             if ":" not in param:
                 pytest.fail(f"Should be <type:{param}> in {rule.rule}, where type is template_type, uuid, etc")
+            if param.startswith(("string:", "path:")):
+                pytest.fail(f"<{param}> in {rule.rule}, should be more specific like <template_type:…>, <uuid:…>, etc")
             for partial_param, required_types in partial_param_name_to_types.items():
                 if partial_param in param and not param.startswith(
                     tuple(f"{required_type}:" for required_type in required_types)

@@ -11,7 +11,6 @@ from freezegun import freeze_time
 from notifications_python_client.errors import HTTPError
 from requests import RequestException
 
-from app.main.forms import FieldWithNoneOption
 from app.main.views.templates import _save_letter_attachment
 from app.models.service import Service
 from tests import (
@@ -2269,12 +2268,12 @@ def test_dont_show_preview_letter_templates_for_bad_filetype(
     assert mock_get_service_template.called is False
 
 
-def test_letter_branding_preview_image_requires_auth(client_request):
+def test_letter_branding_preview_image_requires_auth(client_request, fake_uuid):
     client_request.logout()
     client_request.get(
         "no_cookie.letter_branding_preview_image",
-        filename="example",
-        _expected_redirect="/sign-in?next=/templates/letter-preview-image/example",
+        filename=f"temp-{fake_uuid}",
+        _expected_redirect=f"/sign-in?next=/templates/letter-preview-image/temp-{fake_uuid}",
     )
 
 
@@ -2282,6 +2281,7 @@ def test_letter_branding_preview_image(
     client_request,
     mock_onwards_request_headers,
     requests_mock,
+    fake_uuid,
 ):
     requests_mock.post(
         "http://localhost:9999/preview.png",
@@ -2296,7 +2296,7 @@ def test_letter_branding_preview_image(
 
     response = client_request.get_response(
         "no_cookie.letter_branding_preview_image",
-        filename="example",
+        filename=f"temp-{fake_uuid}",
     )
     assert response.get_data(as_text=True) == "foo"
 
@@ -2310,25 +2310,17 @@ def test_letter_branding_preview_image(
             "is_precompiled_letter": False,
         },
         "values": None,
-        "filename": "example",
+        "filename": f"temp-{fake_uuid}",
         "date": None,
     }
 
 
-@pytest.mark.parametrize("filename", [None, FieldWithNoneOption.NONE_OPTION_VALUE])
-@pytest.mark.parametrize("branding_style", [None, FieldWithNoneOption.NONE_OPTION_VALUE])
 def test_letter_template_preview_handles_no_branding_style_or_filename_correctly(
     client_request,
-    branding_style,
-    filename,
     mocker,
 ):
     mocked_preview = mocker.patch("app.template_preview_client.get_preview_for_templated_letter")
-    client_request.get_response(
-        "no_cookie.letter_branding_preview_image",
-        branding_style=branding_style,
-        filename=filename,
-    )
+    client_request.get_response("no_cookie.letter_branding_preview_image")
     mocked_preview.assert_called_once_with(ANY, branding_filename=None, filetype="png", service=ANY)
 
 
@@ -2342,11 +2334,9 @@ def test_letter_template_preview_shows_404_if_branding_style_exists_but_is_not_a
     )
 
 
-@pytest.mark.parametrize("filename", [None, FieldWithNoneOption.NONE_OPTION_VALUE])
 def test_letter_template_preview_links_to_the_correct_image_when_passed_existing_branding(
     client_request,
     mock_get_letter_branding_by_id,
-    filename,
     mocker,
 ):
     mocked_preview = mocker.patch("app.template_preview_client.get_preview_for_templated_letter")
@@ -2356,37 +2346,43 @@ def test_letter_template_preview_links_to_the_correct_image_when_passed_existing
     client_request.get_response(
         "no_cookie.letter_branding_preview_image",
         branding_style=branding_style,
-        filename=filename,
     )
 
     mock_get_letter_branding_by_id.assert_called_once_with(branding_style)
     mocked_preview.assert_called_once_with(ANY, branding_filename="hm-government", filetype="png", service=ANY)
 
 
-@pytest.mark.parametrize("branding_style", [None, FieldWithNoneOption.NONE_OPTION_VALUE])
 def test_letter_template_preview_links_to_the_correct_image_when_passed_a_filename(
     client_request,
-    branding_style,
     mocker,
+    fake_uuid,
 ):
     mocked_preview = mocker.patch("app.template_preview_client.get_preview_for_templated_letter")
     client_request.get_response(
         "no_cookie.letter_branding_preview_image",
-        branding_style=branding_style,
-        filename="foo.svg",
+        filename=f"temp-{fake_uuid}",
     )
-    mocked_preview.assert_called_once_with(ANY, branding_filename="foo.svg", filetype="png", service=ANY)
+    mocked_preview.assert_called_once_with(ANY, branding_filename=f"temp-{fake_uuid}", filetype="png", service=ANY)
 
 
-def test_letter_template_preview_returns_400_if_both_branding_style_and_filename_provided(
+@pytest.mark.parametrize(
+    "filename",
+    (
+        "some-filename.svg",
+        "temp-foo",
+        "fdc9a013-b39e-4364-921c-426b1f66e7fa",
+        "fdc9a013-b39e-4364-921c-426b1f66e7fa.svg",
+    ),
+)
+def test_letter_template_preview_returns_404_for_non_uuid_filename(
     client_request,
+    filename,
 ):
     client_request.get(
         "no_cookie.letter_branding_preview_image",
-        branding_style=uuid.UUID(version=4, bytes=b"some-branding-id"),
-        filename="some-filename",
+        filename="some-filename.svg",
         _test_page_title=False,
-        _expected_status=400,
+        _expected_status=404,
     )
 
 

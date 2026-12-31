@@ -42,7 +42,6 @@ from app.main import main, no_cookie
 from app.main.forms import (
     CopyTemplateForm,
     EmailTemplateForm,
-    FieldWithNoneOption,
     LetterTemplateForm,
     LetterTemplateLanguagesForm,
     LetterTemplatePostageForm,
@@ -275,27 +274,14 @@ def view_letter_template_preview(service_id, template_id, filetype):
 
 
 @no_cookie.route("/templates/letter-preview-image")
-@no_cookie.route("/templates/letter-preview-image/<string:filename>")
-def letter_branding_preview_image(filename=None):
+@no_cookie.route("/templates/letter-preview-image/<uuid:branding_style>")
+@no_cookie.route("/templates/letter-preview-image/<temporary_letter_branding_filename:filename>")
+def letter_branding_preview_image(filename=None, branding_style=None):
 
     if not current_user.is_authenticated:
         return current_app.login_manager.unauthorized()
 
-    branding_style = request.args.get("branding_style")
-
-    if branding_style == FieldWithNoneOption.NONE_OPTION_VALUE:
-        branding_style = None
-    if filename == FieldWithNoneOption.NONE_OPTION_VALUE:
-        filename = None
-
     if branding_style:
-        if filename:
-            abort(400, "Cannot provide both branding_style and filename")
-        try:
-            uuid.UUID(branding_style)
-        except (ValueError, AttributeError):
-            abort(404)
-
         filename = letter_branding_client.get_letter_branding(branding_style)["filename"]
 
     template = {
