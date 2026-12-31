@@ -140,7 +140,7 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Send international text messages Off Change your settings for sending international text messages",
                 "Send letters Off Change your settings for sending letters",
                 "Live On Change service status",
-                "Count in list of live services Yes Change if service is counted in list of live services",
+                "Count as a live service Yes Change whether this service counts as a live service",
                 "Billing details None Change billing details for service",
                 "Notes None Change the notes for the service",
                 "Organisation Test organisation Central government Change organisation for service",
@@ -177,7 +177,7 @@ FAKE_TEMPLATE_ID = uuid4()
                 "Letter branding Not set Change letter branding",
                 "Letter limit 1,000 per day 1,234 sent today Change daily letter limit",
                 "Live On Change service status",
-                "Count in list of live services Yes Change if service is counted in list of live services",
+                "Count as a live service Yes Change whether this service counts as a live service",
                 "Billing details None Change billing details for service",
                 "Notes None Change the notes for the service",
                 "Organisation Test organisation Central government Change organisation for service",
@@ -878,6 +878,19 @@ def test_show_switch_service_to_count_as_live_page(
         "main.service_switch_count_as_live",
         service_id=SERVICE_ONE_ID,
     )
+    assert normalize_spaces(page.select_one("h1").text) == "Count as a live service"
+    assert normalize_spaces(page.select_one(".govuk-hint").text) == (
+        "This setting is for services the Notify team uses for testing. "
+        "Select ‘No’ if you do not want the service to: "
+        "appear in performance data "
+        "be included in live service reports "
+        "appear in the list of services users can ask to join"
+    )
+    assert [normalize_spaces(item.text) for item in page.select(".govuk-hint li")] == [
+        "appear in performance data",
+        "be included in live service reports",
+        "appear in the list of services users can ask to join",
+    ]
     assert page.select_one("[checked]")["value"] == selected
     assert page.select_one(f"label[for={page.select_one('[checked]')['id']}]").text.strip() == labelled
 
